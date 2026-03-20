@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bluice Ocean International | Strategic Investment Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        ocean: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                            950: '#082f49',
+                        },
+                        deep: {
+                            900: '#0a1628',
+                            800: '#0f1d32',
+                            700: '#162544',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'slide-up': 'slideUp 0.8s ease-out forwards',
+                        'gradient-x': 'gradientX 15s ease infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(30px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        gradientX: {
+                            '0%, 100%': { backgroundPosition: '0% 50%' },
+                            '50%': { backgroundPosition: '100% 50%' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            background-color: #0a1628;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        
+        .glass-panel {
+            background: rgba(15, 29, 50, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.1);
+        }
+        
+        .text-gradient {
+            background: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 50%, #0ea5e9 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .glow-effect {
+            box-shadow: 0 0 40px rgba(14, 165, 233, 0.3);
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        
+        .nav-scrolled {
+            background: rgba(10, 22, 40, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.1);
+        }
+        
+        .hero-bg {
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(14, 165, 233, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.1) 0%, transparent 50%),
+                linear-gradient(to bottom, #0a1628 0%, #0f1d32 100%);
+        }
+        
+        .ticker-wrap {
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        
+        .ticker {
+            display: inline-block;
+            animation: ticker 30s linear infinite;
+        }
+        
+        @keyframes ticker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        
+        .counter-value {
+            font-variant-numeric: tabular-nums;
+        }
+        
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .hover-lift {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(14, 165, 233, 0.2);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased">
+
+    <!-- Live Ticker -->
+    <div class="fixed top-0 w-full z-50 bg-deep-800 border-b border-ocean-800/30 text-xs py-2">
+        <div class="ticker-wrap">
+            <div class="ticker" id="stockTicker">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed top-8 w-full z-40 transition-all duration-300 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3 group cursor-pointer">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-ocean-400 to-ocean-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-serif text-xl font-bold text-white tracking-wide">BLUICE OCEAN</h1>
+                    <p class="text-xs text-ocean-300 tracking-widest uppercase">International</p>
+                </div>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-8">
+                <a href="./about.html" class="text-sm text-gray-300 hover:text-ocean-300 transition-colors">About</a>
+                <a href="./strategies.html" class="text-sm text-gray-300 hover:text-ocean-300 transition-colors">Strategies</a>
+                <a href="./performance.html" class="text-sm text-gray-300 hover:text-ocean-300 transition-colors">Performance</a>
+                <a href="./insights.html" class="text-sm text-gray-300 hover:text-ocean-300 transition-colors">Insights</a>
+                <button class="px-6 py-2 bg-ocean-600 hover:bg-ocean-500 text-white text-sm font-medium rounded-full transition-all hover:shadow-lg hover:shadow-ocean-500/25">
+                 <a href="./checkportals.html">Client Portal</a>         
+                </button>
+            </div>
+            
+            <button class="md:hidden text-white" onclick="toggleMobileMenu()">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="fixed inset-0 z-30 bg-deep-900/95 backdrop-blur-xl transform translate-x-full transition-transform duration-300 md:hidden">
+        <div class="flex flex-col items-center justify-center h-full gap-8">
+            <a href="./about.html" class="text-2xl text-white hover:text-ocean-300" onclick="toggleMobileMenu()">About</a>
+            <a href="./strategies.html" class="text-2xl text-white hover:text-ocean-300" onclick="toggleMobileMenu()">Strategies</a>
+            <a href="./performance.html" class="text-2xl text-white hover:text-ocean-300" onclick="toggleMobileMenu()">Performance</a>
+            <a href="./insights.html" class="text-2xl text-white hover:text-ocean-300" onclick="toggleMobileMenu()">Insights</a>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center hero-bg pt-20 overflow-hidden">
+        <!-- Animated Background Elements -->
+        <div class="absolute inset-0 overflow-hidden">
+            <div class="absolute -top-40 -right-40 w-96 h-96 bg-ocean-500/20 rounded-full blur-3xl animate-pulse-slow"></div>
+            <div class="absolute top-1/2 -left-20 w-72 h-72 bg-blue-600/20 rounded-full blur-3xl animate-float"></div>
+            <div class="absolute bottom-20 right-1/4 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl"></div>
+        </div>
+
+        <div class="relative max-w-7xl mx-auto px-6 py-20 grid md:grid-cols-2 gap-12 items-center">
+            <div class="space-y-8 animate-slide-up">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-ocean-900/50 border border-ocean-700/30 text-ocean-300 text-sm">
+                    <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                    Markets Open • Global Opportunities
+                </div>
+                
+                <h1 class="font-serif text-5xl md:text-7xl font-bold leading-tight">
+                    Navigate the <br>
+                    <span class="text-gradient">Financial Depths</span>
+                </h1>
+                
+                <p class="text-lg text-gray-400 max-w-lg leading-relaxed">
+                    Strategic investment management combining deep market analysis with innovative technology. We transform complex data into clear investment pathways.
+                </p>
+                
+                <div class="flex flex-wrap gap-4">
+                    <button class="px-8 py-4 bg-gradient-to-r from-ocean-600 to-ocean-500 hover:from-ocean-500 hover:to-ocean-400 text-white font-medium rounded-full transition-all hover:shadow-lg hover:shadow-ocean-500/30 hover:-translate-y-1">
+                    <a href="./startinvest.html">Start Investing</a>       
+                    </button>
+                    <button class="px-8 py-4 border border-ocean-600/50 hover:border-ocean-400 text-ocean-300 hover:text-white font-medium rounded-full transition-all hover:bg-ocean-900/30">
+                    <a href="./performance.html">View Performance</a>         
+                    </button>
+                </div>
+
+                <div class="flex gap-8 pt-8 border-t border-gray-800">
+                    <div>
+                        <div class="text-3xl font-bold text-white counter-value" data-target="2.4">0</div>
+                        <div class="text-sm text-gray-500">Billion AUM</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold text-white counter-value" data-target="18">0</div>
+                        <div class="text-sm text-gray-500">Years Experience</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold text-green-400 counter-value" data-target="94">0</div>
+                        <div class="text-sm text-gray-500">Client Retention %</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Chart Card -->
+            <div class="relative animate-slide-up" style="animation-delay: 0.2s;">
+                <div class="glass-panel rounded-2xl p-6 glow-effect">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h3 class="text-lg font-semibold text-white">Portfolio Growth</h3>
+                            <p class="text-sm text-gray-400">YTD Performance</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <span class="px-3 py-1 rounded-full bg-green-500/20 text-green-400 text-xs font-medium">+24.8%</span>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="heroChart"></canvas>
+                    </div>
+                    <div class="grid grid-cols-3 gap-4 mt-6 pt-6 border-t border-gray-700/50">
+                        <div class="text-center">
+                            <div class="text-xs text-gray-500 mb-1">S&P 500</div>
+                            <div class="text-sm font-semibold text-ocean-300">+18.2%</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-xs text-gray-500 mb-1">NASDAQ</div>
+                            <div class="text-sm font-semibold text-ocean-300">+22.4%</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-xs text-gray-500 mb-1">Bluice Alpha</div>
+                            <div class="text-sm font-semibold text-green-400">+31.6%</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Floating Stats Card -->
+                <div class="absolute -bottom-6 -left-6 glass-panel rounded-xl p-4 animate-float" style="animation-delay: 1s;">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center">
+                            <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="text-xs text-gray-400">Today's Gain</div>
+                            <div class="text-lg font-bold text-green-400">+$2.4M</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-24 relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid md:grid-cols-2 gap-16 items-center">
+                <div class="reveal">
+                    <h2 class="font-serif text-4xl md:text-5xl font-bold mb-6">
+                        Precision in Every <br>
+                        <span class="text-ocean-400">Investment Decision</span>
+                    </h2>
+                    <p class="text-gray-400 mb-6 leading-relaxed">
+                        At Bluice Ocean International, we combine quantitative analysis with qualitative judgment. Our team of seasoned analysts and portfolio managers navigate global markets to identify asymmetric opportunities.
+                    </p>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3">
+                            <div class="w-6 h-6 rounded-full bg-ocean-900 flex items-center justify-center mt-1">
+                                <svg class="w-4 h-4 text-ocean-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                            </div>
+                            <span class="text-gray-300">Proprietary risk management systems</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <div class="w-6 h-6 rounded-full bg-ocean-900 flex items-center justify-center mt-1">
+                                <svg class="w-4 h-4 text-ocean-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                            </div>
+                            <span class="text-gray-300">Global macro and sector-specific strategies</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <div class="w-6 h-6 rounded-full bg-ocean-900 flex items-center justify-center mt-1">
+                                <svg class="w-4 h-4 text-ocean-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                            </div>
+                            <span class="text-gray-300">Institutional-grade infrastructure</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="relative reveal">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-4 mt-8">
+                            <div class="glass-panel rounded-xl p-6 hover-lift">
+                                <div class="text-3xl font-bold text-ocean-400 mb-2">150+</div>
+                                <div class="text-sm text-gray-400">Institutional Clients</div>
+                            </div>
+                            <div class="glass-panel rounded-xl p-6 hover-lift">
+                                <div class="text-3xl font-bold text-ocean-400 mb-2">12</div>
+                                <div class="text-sm text-gray-400">Global Offices</div>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="glass-panel rounded-xl p-6 hover-lift">
+                                <div class="text-3xl font-bold text-ocean-400 mb-2">45+</div>
+                                <div class="text-sm text-gray-400">Investment Professionals</div>
+                            </div>
+                            <div class="glass-panel rounded-xl p-6 hover-lift">
+                                <div class="text-3xl font-bold text-ocean-400 mb-2">24/7</div>
+                                <div class="text-sm text-gray-400">Market Monitoring</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Strategies Section -->
+    <section id="strategies" class="py-24 bg-deep-800/50">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 reveal">
+                <h2 class="font-serif text-4xl md:text-5xl font-bold mb-4">Investment Strategies</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Diversified approaches tailored to market conditions and client objectives</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="group relative glass-panel rounded-2xl p-8 hover-lift reveal cursor-pointer" onclick="toggleStrategy(this)">
+                    <div class="absolute inset-0 bg-gradient-to-br from-ocean-600/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl"></div>
+                    <div class="relative">
+                        <div class="w-14 h-14 rounded-xl bg-ocean-900/50 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                            <svg class="w-7 h-7 text-ocean-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">Global Equities</h3>
+                        <p class="text-gray-400 text-sm mb-4">Long/short equity strategies focusing on fundamental value and growth opportunities across developed and emerging markets.</p>
+                        <div class="strategy-details hidden mt-4 pt-4 border-t border-gray-700">
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-gray-500">Risk Profile</span>
+                                <span class="text-ocean-300">Moderate-High</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-500">Min. Investment</span>
+                                <span class="text-ocean-300">$1M</span>
+                            </div>
+                        </div>
+                        <button class="text-ocean-400 text-sm font-medium mt-4 flex items-center gap-1 group-hover:gap-2 transition-all">
+                            Learn More <span>→</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="group relative glass-panel rounded-2xl p-8 hover-lift reveal cursor-pointer" onclick="toggleStrategy(this)" style="transition-delay: 0.1s;">
+                    <div class="absolute inset-0 bg-gradient-to-br from-ocean-600/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl"></div>
+                    <div class="relative">
+                        <div class="w-14 h-14 rounded-xl bg-ocean-900/50 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                            <svg class="w-7 h-7 text-ocean-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">Fixed Income</h3>
+                        <p class="text-gray-400 text-sm mb-4">Strategic bond portfolios utilizing duration management and credit analysis to generate stable income with capital preservation.</p>
+                        <div class="strategy-details hidden mt-4 pt-4 border-t border-gray-700">
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-gray-500">Risk Profile</span>
+                                <span class="text-green-400">Low-Moderate</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-500">Min. Investment</span>
+                                <span class="text-ocean-300">$500K</span>
+                            </div>
+                        </div>
+                        <button class="text-ocean-400 text-sm font-medium mt-4 flex items-center gap-1 group-hover:gap-2 transition-all">
+                            Learn More <span>→</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="group relative glass-panel rounded-2xl p-8 hover-lift reveal cursor-pointer" onclick="toggleStrategy(this)" style="transition-delay: 0.2s;">
+                    <div class="absolute inset-0 bg-gradient-to-br from-ocean-600/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl"></div>
+                    <div class="relative">
+                        <div class="w-14 h-14 rounded-xl bg-ocean-900/50 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                            <svg class="w-7 h-7 text-ocean-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">Alternative Assets</h3>
+                        <p class="text-gray-400 text-sm mb-4">Private equity, real estate, and commodity investments providing portfolio diversification and inflation protection.</p>
+                        <div class="strategy-details hidden mt-4 pt-4 border-t border-gray-700">
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-gray-500">Risk Profile</span>
+                                <span class="text-yellow-400">High</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-500">Min. Investment</span>
+                                <span class="text-ocean-300">$5M</span>
+                            </div>
+                        </div>
+                        <button class="text-ocean-400 text-sm font-medium mt-4 flex items-center gap-1 group-hover:gap-2 transition-all">
+                            Learn More <span>→</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Performance Section -->
+    <section id="performance" class="py-24">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-1 reveal">
+                    <h2 class="font-serif text-4xl font-bold mb-6">Track Record</h2>
+                    <p class="text-gray-400 mb-8">Consistent outperformance across market cycles through disciplined execution and adaptive strategies.</p>
+                    
+                    <div class="space-y-6">
+                        <div class="flex items-center justify-between p-4 rounded-xl bg-deep-800/50 border border-gray-800">
+                            <div>
+                                <div class="text-sm text-gray-500">1 Year Return</div>
+                                <div class="text-2xl font-bold text-green-400">+28.4%</div>
+                            </div>
+                            <div class="h-12 w-24" id="spark1"></div>
+                        </div>
+                        <div class="flex items-center justify-between p-4 rounded-xl bg-deep-800/50 border border-gray-800">
+                            <div>
+                                <div class="text-sm text-gray-500">3 Year Annualized</div>
+                                <div class="text-2xl font-bold text-green-400">+19.2%</div>
+                            </div>
+                            <div class="h-12 w-24" id="spark2"></div>
+                        </div>
+                        <div class="flex items-center justify-between p-4 rounded-xl bg-deep-800/50 border border-gray-800">
+                            <div>
+                                <div class="text-sm text-gray-500">Since Inception</div>
+                                <div class="text-2xl font-bold text-green-400">+342%</div>
+                            </div>
+                            <div class="h-12 w-24" id="spark3"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="lg:col-span-2 glass-panel rounded-2xl p-8 reveal">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold text-white">Historical Performance</h3>
+                        <div class="flex gap-2">
+                            <button onclick="updateTimeframe('1Y')" class="timeframe-btn px-4 py-1 rounded-full text-xs font-medium bg-ocean-600 text-white" data-tf="1Y">1Y</button>
+                            <button onclick="updateTimeframe('3Y')" class="timeframe-btn px-4 py-1 rounded-full text-xs font-medium bg-deep-800 text-gray-400 hover:text-white" data-tf="3Y">3Y</button>
+                            <button onclick="updateTimeframe('5Y')" class="timeframe-btn px-4 py-1 rounded-full text-xs font-medium bg-deep-800 text-gray-400 hover:text-white" data-tf="5Y">5Y</button>
+                            <button onclick="updateTimeframe('ALL')" class="timeframe-btn px-4 py-1 rounded-full text-xs font-medium bg-deep-800 text-gray-400 hover:text-white" data-tf="ALL">ALL</button>
+                        </div>
+                    </div>
+                    <div class="h-80">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Insights Section -->
+    <section id="insights" class="py-24 bg-deep-800/30">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex justify-between items-end mb-12 reveal">
+                <div>
+                    <h2 class="font-serif text-4xl font-bold mb-2">Market Insights</h2>
+                    <p class="text-gray-400">Latest analysis from our research team</p>
+                </div>
+                <a href="#" class="hidden md:flex items-center gap-2 text-ocean-400 hover:text-ocean-300 transition-colors">
+                    View All Reports <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                </a>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <article class="group cursor-pointer reveal">
+                    <div class="relative overflow-hidden rounded-xl mb-4 aspect-video bg-deep-800">
+                        <div class="absolute inset-0 bg-gradient-to-t from-deep-900 to-transparent opacity-60"></div>
+                        <div class="absolute bottom-4 left-4">
+                            <span class="px-3 py-1 rounded-full bg-ocean-600/80 text-white text-xs">Macro</span>
+                        </div>
+                        <div class="absolute inset-0 flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
+                            <svg class="w-16 h-16 text-ocean-400/30" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="text-xs text-ocean-400 mb-2">March 18, 2026</div>
+                    <h3 class="text-xl font-bold text-white mb-2 group-hover:text-ocean-300 transition-colors">Fed Policy Pivot: Implications for Global Allocations</h3>
+                    <p class="text-gray-400 text-sm line-clamp-2">Analysis of recent monetary policy shifts and strategic positioning for the upcoming rate cycle.</p>
+                </article>
+
+                <article class="group cursor-pointer reveal" style="transition-delay: 0.1s;">
+                    <div class="relative overflow-hidden rounded-xl mb-4 aspect-video bg-deep-800">
+                        <div class="absolute inset-0 bg-gradient-to-t from-deep-900 to-transparent opacity-60"></div>
+                        <div class="absolute bottom-4 left-4">
+                            <span class="px-3 py-1 rounded-full bg-purple-600/80 text-white text-xs">Sector</span>
+                        </div>
+                        <div class="absolute inset-0 flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
+                            <svg class="w-16 h-16 text-purple-400/30" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="text-xs text-ocean-400 mb-2">March 15, 2026</div>
+                    <h3 class="text-xl font-bold text-white mb-2 group-hover:text-ocean-300 transition-colors">AI Infrastructure: Beyond the Hype Cycle</h3>
+                    <p class="text-gray-400 text-sm line-clamp-2">Identifying sustainable value creation in artificial intelligence supply chains.</p>
+                </article>
+
+                <article class="group cursor-pointer reveal" style="transition-delay: 0.2s;">
+                    <div class="relative overflow-hidden rounded-xl mb-4 aspect-video bg-deep-800">
+                        <div class="absolute inset-0 bg-gradient-to-t from-deep-900 to-transparent opacity-60"></div>
+                        <div class="absolute bottom-4 left-4">
+                            <span class="px-3 py-1 rounded-full bg-green-600/80 text-white text-xs">ESG</span>
+                        </div>
+                        <div class="absolute inset-0 flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
+                            <svg class="w-16 h-16 text-green-400/30" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="text-xs text-ocean-400 mb-2">March 12, 2026</div>
+                    <h3 class="text-xl font-bold text-white mb-2 group-hover:text-ocean-300 transition-colors">Sustainable Transition: Energy Storage Leaders</h3>
+                    <p class="text-gray-400 text-sm line-clamp-2">Deep dive into battery technology investments and grid-scale storage solutions.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-24 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-r from-ocean-900 to-deep-900"></div>
+        <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%230ea5e9\' fill-opacity=\'0.05\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] opacity-20"></div>
+        
+        <div class="relative max-w-4xl mx-auto px-6 text-center reveal">
+            <h2 class="font-serif text-4xl md:text-5xl font-bold mb-6">Begin Your Investment Journey</h2>
+            <p class="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">Schedule a consultation with our portfolio managers to discuss your financial objectives and risk tolerance.</p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button class="px-8 py-4 bg-white text-deep-900 font-semibold rounded-full hover:bg-gray-100 transition-all hover:shadow-xl">
+                    Schedule Consultation
+                </button>
+                <button class="px-8 py-4 border border-white/30 text-white font-semibold rounded-full hover:bg-white/10 transition-all">
+                    Download Prospectus
+                </button>
+            </div>
+            
+            <div class="mt-12 pt-8 border-t border-white/10 flex flex-wrap justify-center gap-8 text-sm text-gray-400">
+                <span class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                    SEC Registered
+                </span>
+                <span class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                    Bank-Level Security
+                </span>
+                <span class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                    24/7 Support
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-deep-900 border-t border-gray-800 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-12 mb-12">
+                <div class="col-span-2">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-ocean-400 to-ocean-600 flex items-center justify-center">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                            </svg>
+                        </div>
+                        <span class="font-serif text-lg font-bold text-white">BLUICE OCEAN</span>
+                    </div>
+                    <p class="text-gray-400 text-sm max-w-md mb-6">
+                        Strategic investment management for institutional and high-net-worth clients. Navigating global markets with precision since 2008.
+                    </p>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-deep-800 flex items-center justify-center text-gray-400 hover:text-white hover:bg-ocean-600 transition-all">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/></svg>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-deep-800 flex items-center justify-center text-gray-400 hover:text-white hover:bg-ocean-600 transition-all">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Company</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="./about.html" class="hover:text-ocean-300 transition-colors">About Us</a></li>
+                        <li><a href="#" class="hover:text-ocean-300 transition-colors">Careers</a></li>
+                        <li><a href="#" class="hover:text-ocean-300 transition-colors">Press</a></li>
+                        <li><a href="#" class="hover:text-ocean-300 transition-colors">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Legal</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-ocean-300 transition-colors">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-ocean-300 transition-colors">Terms of Service</a></li>
+                        <li><a href="#" class="hover:text-ocean-300 transition-colors">Disclosures</a></li>
+                        <li><a href="#" class="hover:text-ocean-300 transition-colors">Cookie Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-gray-500">
+                <p>&copy; 2026 Bluice Ocean International. All rights reserved.</p>
+                <p>Investment products are not FDIC insured • May lose value • Not bank guaranteed</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize Stock Ticker
+        const stocks = [
+            { symbol: 'AAPL', price: 178.35, change: +1.24 },
+            { symbol: 'MSFT', price: 412.56, change: +0.89 },
+            { symbol: 'GOOGL', price: 165.23, change: -0.45 },
+            { symbol: 'AMZN', price: 178.92, change: +2.11 },
+            { symbol: 'TSLA', price: 175.43, change: -1.23 },
+            { symbol: 'NVDA', price: 892.45, change: +3.45 },
+            { symbol: 'META', price: 498.23, change: +1.67 },
+            { symbol: 'SPY', price: 512.34, change: +0.34 },
+            { symbol: 'QQQ', price: 445.67, change: +0.56 },
+            { symbol: 'BLUICE', price: 245.80, change: +5.23 }
+        ];
+
+        function initTicker() {
+            const ticker = document.getElementById('stockTicker');
+            const content = stocks.map(stock => {
+                const color = stock.change >= 0 ? 'text-green-400' : 'text-red-400';
+                const arrow = stock.change >= 0 ? '▲' : '▼';
+                return `
+                    <span class="inline-flex items-center gap-2 mx-6">
+                        <span class="font-bold text-gray-300">${stock.symbol}</span>
+                        <span class="${color}">${stock.price.toFixed(2)} ${arrow} ${Math.abs(stock.change)}%</span>
+                    </span>
+                `;
+            }).join('');
+            ticker.innerHTML = content + content; // Duplicate for seamless loop
+        }
+
+        // Hero Chart
+        function initHeroChart() {
+            const ctx = document.getElementById('heroChart').getContext('2d');
+            const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+            gradient.addColorStop(0, 'rgba(14, 165, 233, 0.3)');
+            gradient.addColorStop(1, 'rgba(14, 165, 233, 0)');
+
+            const data = Array.from({length: 12}, () => Math.random() * 20 + 80);
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Portfolio Value',
+                        data: data,
+                        borderColor: '#38bdf8',
+                        backgroundColor: gradient,
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0,
+                        pointHoverRadius: 6,
+                        pointHoverBackgroundColor: '#38bdf8',
+                        pointHoverBorderColor: '#fff',
+                        pointHoverBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 29, 50, 0.9)',
+                            titleColor: '#fff',
+                            bodyColor: '#38bdf8',
+                            borderColor: 'rgba(56, 189, 248, 0.2)',
+                            borderWidth: 1,
+                            padding: 12,
+                            displayColors: false,
+                            callbacks: {
+                                label: function(context) {
+                                    return '$' + context.parsed.y.toFixed(2) + 'M';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#64748b', font: { size: 10 } }
+                        },
+                        y: {
+                            display: false,
+                            min: 60,
+                            max: 110
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    }
+                }
+            });
+        }
+
+        // Performance Chart
+        let perfChart;
+        function initPerformanceChart() {
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const data1 = [100, 102, 105, 103, 108, 112, 115, 118, 122, 125, 128, 132];
+            const data2 = [100, 101, 103, 102, 105, 108, 110, 112, 115, 117, 119, 121];
+
+            perfChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [
+                        {
+                            label: 'Bluice Alpha Fund',
+                            data: data1,
+                            borderColor: '#38bdf8',
+                            backgroundColor: 'rgba(56, 189, 248, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Benchmark',
+                            data: data2,
+                            borderColor: '#64748b',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            fill: false,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            align: 'end',
+                            labels: { color: '#94a3b8', usePointStyle: true }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 29, 50, 0.9)',
+                            titleColor: '#fff',
+                            bodyColor: '#94a3b8',
+                            borderColor: 'rgba(56, 189, 248, 0.2)',
+                            borderWidth: 1,
+                            padding: 12
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { color: '#64748b' }
+                        },
+                        y: {
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { 
+                                color: '#64748b',
+                                callback: function(value) { return value + '%'; }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateTimeframe(tf) {
+            // Update button states
+            document.querySelectorAll('.timeframe-btn').forEach(btn => {
+                if(btn.dataset.tf === tf) {
+                    btn.classList.remove('bg-deep-800', 'text-gray-400');
+                    btn.classList.add('bg-ocean-600', 'text-white');
+                } else {
+                    btn.classList.add('bg-deep-800', 'text-gray-400');
+                    btn.classList.remove('bg-ocean-600', 'text-white');
+                }
+            });
+
+            // Simulate data update
+            const newData1 = Array.from({length: 12}, (_, i) => 100 + (Math.random() * 30) + (i * 2));
+            const newData2 = Array.from({length: 12}, (_, i) => 100 + (Math.random() * 20) + (i * 1.5));
+            
+            perfChart.data.datasets[0].data = newData1;
+            perfChart.data.datasets[1].data = newData2;
+            perfChart.update();
+        }
+
+        // Counter Animation
+        function animateCounters() {
+            const counters = document.querySelectorAll('.counter-value');
+            counters.forEach(counter => {
+                const target = parseFloat(counter.getAttribute('data-target'));
+                const isPercentage = counter.parentElement.textContent.includes('%');
+                const isDecimal = target % 1 !== 0;
+                const duration = 2000;
+                const step = target / (duration / 16);
+                let current = 0;
+
+                const timer = setInterval(() => {
+                    current += step;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(timer);
+                    }
+                    counter.textContent = isDecimal ? current.toFixed(1) : Math.floor(current);
+                    if (isPercentage && current === target) counter.textContent += '%';
+                }, 16);
+            });
+        }
+
+        // Scroll Reveal
+        function initScrollReveal() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        if (entry.target.querySelector('.counter-value')) {
+                            animateCounters();
+                        }
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        }
+
+        // Navigation Scroll Effect
+        function initNavScroll() {
+            const nav = document.getElementById('navbar');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    nav.classList.add('nav-scrolled');
+                } else {
+                    nav.classList.remove('nav-scrolled');
+                }
+            });
+        }
+
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('translate-x-full');
+        }
+
+        // Strategy Toggle
+        function toggleStrategy(element) {
+            const details = element.querySelector('.strategy-details');
+            details.classList.toggle('hidden');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initTicker();
+            initHeroChart();
+            initPerformanceChart();
+            initScrollReveal();
+            initNavScroll();
+        });
+    </script>
+</body>
+</html>

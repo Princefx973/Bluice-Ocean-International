@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bluice Ocean International | Account Agreement</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .serif {
+            font-family: 'Playfair Display', serif;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .step-active {
+            background-color: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+        .step-completed {
+            background-color: #10b981;
+            color: white;
+            border-color: #10b981;
+        }
+        .custom-checkbox:checked + div {
+            background-color: #2563eb;
+            border-color: #2563eb;
+        }
+        .custom-checkbox:checked + div svg {
+            display: block;
+        }
+        /* Smooth scroll behavior */
+        html {
+            scroll-behavior: smooth;
+        }
+        /* Signature canvas styling */
+        #signatureCanvas {
+            touch-action: none;
+            cursor: crosshair;
+        }
+        .article-card {
+            transition: all 0.3s ease;
+        }
+        .article-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass-panel border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-blue-900 rounded-lg flex items-center justify-center text-white shadow-lg shadow-blue-900/20">
+                        <i class="fas fa-wave-square text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-slate-900 tracking-tight">Bluice Ocean</h1>
+                        <p class="text-[10px] text-slate-500 uppercase tracking-widest font-semibold">International Exchange</p>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+                    <span class="flex items-center gap-2"><i class="fas fa-shield-alt text-blue-600"></i> SEC Registered</span>
+                    <span class="flex items-center gap-2"><i class="fas fa-lock text-blue-600"></i> 256-bit Encryption</span>
+                    <div class="h-4 w-px bg-slate-300"></div>
+                    <span class="text-slate-900 font-semibold">Account Opening</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Progress Steps -->
+    <div class="pt-24 pb-8 bg-white border-b border-slate-200">
+        <div class="max-w-5xl mx-auto px-4">
+            <div class="flex items-center justify-between relative">
+                <!-- Progress Line -->
+                <div class="absolute left-0 top-1/2 transform -translate-y-1/2 w-full h-1 bg-slate-200 -z-10 rounded-full"></div>
+                <div id="progressLine" class="absolute left-0 top-1/2 transform -translate-y-1/2 h-1 bg-blue-600 -z-10 rounded-full transition-all duration-500" style="width: 0%"></div>
+
+                <!-- Steps -->
+                <div class="step-item flex flex-col items-center gap-2" data-step="1">
+                    <div class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold border-4 border-white shadow-md transition-colors duration-300" id="step1-circle">1</div>
+                    <span class="text-sm font-medium text-slate-900">Review</span>
+                </div>
+                <div class="step-item flex flex-col items-center gap-2" data-step="2">
+                    <div class="w-10 h-10 rounded-full bg-white text-slate-500 border-4 border-slate-200 flex items-center justify-center font-bold shadow-sm transition-colors duration-300" id="step2-circle">2</div>
+                    <span class="text-sm font-medium text-slate-500">Risk Profile</span>
+                </div>
+                <div class="step-item flex flex-col items-center gap-2" data-step="3">
+                    <div class="w-10 h-10 rounded-full bg-white text-slate-500 border-4 border-slate-200 flex items-center justify-center font-bold shadow-sm transition-colors duration-300" id="step3-circle">3</div>
+                    <span class="text-sm font-medium text-slate-500">Agreement</span>
+                </div>
+                <div class="step-item flex flex-col items-center gap-2" data-step="4">
+                    <div class="w-10 h-10 rounded-full bg-white text-slate-500 border-4 border-slate-200 flex items-center justify-center font-bold shadow-sm transition-colors duration-300" id="step4-circle">4</div>
+                    <span class="text-sm font-medium text-slate-500">Signature</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="max-w-5xl mx-auto px-4 py-8 pb-24">
+        
+        <!-- Step 1: Document Review -->
+        <section id="step1" class="step-content space-y-6">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold serif text-slate-900 mb-3">Client Account Agreement</h2>
+                <p class="text-slate-600 max-w-2xl mx-auto">Please review the following legal documents carefully. These agreements govern your relationship with Bluice Ocean International and your use of our trading services.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Card 1 -->
+                <div class="article-card bg-white p-6 rounded-xl border border-slate-200 shadow-sm cursor-pointer" onclick="openModal('terms')">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-600">
+                            <i class="fas fa-file-contract text-xl"></i>
+                        </div>
+                        <span class="px-3 py-1 bg-slate-100 text-slate-600 text-xs font-bold rounded-full">Required</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">Terms of Service</h3>
+                    <p class="text-sm text-slate-500 mb-4">General terms governing the use of Bluice Ocean International trading platforms and services.</p>
+                    <div class="flex items-center text-blue-600 text-sm font-semibold gap-2">
+                        Read Document <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="article-card bg-white p-6 rounded-xl border border-slate-200 shadow-sm cursor-pointer" onclick="openModal('privacy')">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="w-12 h-12 bg-indigo-50 rounded-lg flex items-center justify-center text-indigo-600">
+                            <i class="fas fa-user-shield text-xl"></i>
+                        </div>
+                        <span class="px-3 py-1 bg-slate-100 text-slate-600 text-xs font-bold rounded-full">Required</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">Privacy Policy</h3>
+                    <p class="text-sm text-slate-500 mb-4">How we collect, use, and protect your personal and financial data in accordance with GDPR.</p>
+                    <div class="flex items-center text-indigo-600 text-sm font-semibold gap-2">
+                        Read Document <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="article-card bg-white p-6 rounded-xl border border-slate-200 shadow-sm cursor-pointer" onclick="openModal('trading')">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="w-12 h-12 bg-amber-50 rounded-lg flex items-center justify-center text-amber-600">
+                            <i class="fas fa-chart-line text-xl"></i>
+                        </div>
+                        <span class="px-3 py-1 bg-slate-100 text-slate-600 text-xs font-bold rounded-full">Required</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">Trading Risk Disclosure</h3>
+                    <p class="text-sm text-slate-500 mb-4">Acknowledgment of risks associated with securities trading, volatility, and potential loss of capital.</p>
+                    <div class="flex items-center text-amber-600 text-sm font-semibold gap-2">
+                        Read Document <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="article-card bg-white p-6 rounded-xl border border-slate-200 shadow-sm cursor-pointer" onclick="openModal('margin')">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="w-12 h-12 bg-emerald-50 rounded-lg flex items-center justify-center text-emerald-600">
+                            <i class="fas fa-percentage text-xl"></i>
+                        </div>
+                        <span class="px-3 py-1 bg-slate-100 text-slate-600 text-xs font-bold rounded-full">Optional</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">Margin Account Agreement</h3>
+                    <p class="text-sm text-slate-500 mb-4">Terms for borrowing funds to purchase securities. Only required if applying for margin privileges.</p>
+                    <div class="flex items-center text-emerald-600 text-sm font-semibold gap-2">
+                        Read Document <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 2: Risk Assessment -->
+        <section id="step2" class="step-content hidden space-y-8">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold serif text-slate-900 mb-3">Investment Risk Profile</h2>
+                <p class="text-slate-600">To comply with regulatory requirements, please confirm your understanding of the following risk factors.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-6 border-b border-slate-100 bg-slate-50/50">
+                    <h3 class="font-bold text-lg text-slate-900 flex items-center gap-2">
+                        <i class="fas fa-exclamation-circle text-amber-500"></i> Risk Acknowledgments
+                    </h3>
+                </div>
+                <div class="p-6 space-y-6">
+                    <!-- Question 1 -->
+                    <div class="flex gap-4 items-start">
+                        <label class="relative flex items-center mt-1 cursor-pointer">
+                            <input type="checkbox" class="custom-checkbox sr-only" onchange="checkStep2()">
+                            <div class="w-6 h-6 border-2 border-slate-300 rounded bg-white flex items-center justify-center transition-colors">
+                                <svg class="w-4 h-4 text-white hidden pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                        </label>
+                        <div>
+                            <h4 class="font-semibold text-slate-900">Market Risk</h4>
+                            <p class="text-sm text-slate-500 mt-1">I understand that investments in securities are subject to market risks, including the possible loss of principal, and that past performance is not indicative of future results.</p>
+                        </div>
+                    </div>
+
+                    <!-- Question 2 -->
+                    <div class="flex gap-4 items-start">
+                        <label class="relative flex items-center mt-1 cursor-pointer">
+                            <input type="checkbox" class="custom-checkbox sr-only" onchange="checkStep2()">
+                            <div class="w-6 h-6 border-2 border-slate-300 rounded bg-white flex items-center justify-center transition-colors">
+                                <svg class="w-4 h-4 text-white hidden pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                        </label>
+                        <div>
+                            <h4 class="font-semibold text-slate-900">Volatility</h4>
+                            <p class="text-sm text-slate-500 mt-1">I acknowledge that stock prices can fluctuate substantially in short periods due to economic conditions, company performance, or geopolitical events.</p>
+                        </div>
+                    </div>
+
+                    <!-- Question 3 -->
+                    <div class="flex gap-4 items-start">
+                        <label class="relative flex items-center mt-1 cursor-pointer">
+                            <input type="checkbox" class="custom-checkbox sr-only" onchange="checkStep2()">
+                            <div class="w-6 h-6 border-2 border-slate-300 rounded bg-white flex items-center justify-center transition-colors">
+                                <svg class="w-4 h-4 text-white hidden pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                        </label>
+                        <div>
+                            <h4 class="font-semibold text-slate-900">No Guarantees</h4>
+                            <p class="text-sm text-slate-500 mt-1">I confirm that Bluice Ocean International does not guarantee any specific rate of return on my investments and that all trading decisions are my own responsibility.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 3: Final Agreement -->
+        <section id="step3" class="step-content hidden space-y-8">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold serif text-slate-900 mb-3">Account Terms Agreement</h2>
+                <p class="text-slate-600">Final confirmation of your contractual obligations and account setup.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+                <div class="h-2 bg-gradient-to-r from-blue-600 to-cyan-500"></div>
+                <div class="p-8 space-y-6">
+                    <div class="prose prose-slate max-w-none">
+                        <p class="text-sm leading-relaxed text-slate-600">
+                            By opening an account with <strong>Bluice Ocean International</strong>, you agree to be bound by the following terms and conditions. This agreement constitutes a legal contract between you ("the Client") and Bluice Ocean International ("the Broker").
+                        </p>
+                        
+                        <div class="my-6 p-4 bg-slate-50 rounded-lg border border-slate-200 text-sm text-slate-700 space-y-2">
+                            <p><strong>1. Account Authority:</strong> You certify that all information provided is accurate and complete. You authorize Bluice Ocean to verify your identity and credit history.</p>
+                            <p><strong>2. Trading Authorization:</strong> You grant Bluice Ocean the right to execute trades on your behalf according to your instructions via approved channels.</p>
+                            <p><strong>3. Fees & Commissions:</strong> You agree to pay all applicable fees, commissions, and charges as outlined in the Fee Schedule, which may be updated periodically.</p>
+                            <p><strong>4. Settlement:</strong> You agree to maintain sufficient funds for settlement of transactions. Failure to do so may result in liquidation of positions.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3 pt-4 border-t border-slate-100">
+                        <label class="relative flex items-center mt-1 cursor-pointer">
+                            <input type="checkbox" id="finalAgree" class="custom-checkbox sr-only" onchange="checkStep3()">
+                            <div class="w-6 h-6 border-2 border-slate-300 rounded bg-white flex items-center justify-center transition-colors">
+                                <svg class="w-4 h-4 text-white hidden pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                        </label>
+                        <label for="finalAgree" class="text-sm text-slate-700 cursor-pointer select-none">
+                            I have read, understood, and agree to be bound by the <span class="font-bold text-slate-900">Bluice Ocean International Account Agreement</span>, including all terms regarding arbitration, data privacy, and trading risks. I confirm that I am of legal age to enter into this contract.
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 4: Digital Signature -->
+        <section id="step4" class="step-content hidden space-y-8">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold serif text-slate-900 mb-3">Digital Signature</h2>
+                <p class="text-slate-600">Please sign below to legally execute this agreement. Use your mouse or touch screen.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-1">
+                <div class="border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 relative overflow-hidden" style="height: 300px;">
+                    <canvas id="signatureCanvas" class="w-full h-full block"></canvas>
+                    <div id="sigPlaceholder" class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <span class="text-slate-400 text-lg font-medium tracking-widest uppercase">Sign Here</span>
+                    </div>
+                    <button onclick="clearSignature()" class="absolute bottom-4 right-4 bg-white text-slate-600 px-4 py-2 rounded-lg shadow-sm border border-slate-200 hover:bg-slate-50 text-sm font-medium transition-colors z-10">
+                        <i class="fas fa-undo mr-2"></i> Clear
+                    </button>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2 text-sm text-slate-500 bg-blue-50 p-4 rounded-lg border border-blue-100">
+                <i class="fas fa-info-circle text-blue-600"></i>
+                <span>By signing, you agree that this electronic signature has the same legal validity as a handwritten signature.</span>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Sticky Footer Actions -->
+    <div class="fixed bottom-0 w-full bg-white border-t border-slate-200 p-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-40">
+        <div class="max-w-5xl mx-auto flex justify-between items-center">
+            <button id="prevBtn" onclick="changeStep(-1)" class="px-6 py-2.5 rounded-lg text-slate-600 font-medium hover:bg-slate-100 transition-colors disabled:opacity-0" disabled>
+                Back
+            </button>
+            
+            <button id="nextBtn" onclick="changeStep(1)" class="px-8 py-2.5 bg-slate-900 text-white rounded-lg font-medium shadow-lg hover:bg-slate-800 transition-all transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 flex items-center gap-2" disabled>
+                <span>Continue</span>
+                <i class="fas fa-arrow-right"></i>
+            </button>
+
+            <button id="submitBtn" onclick="submitAgreement()" class="hidden px-8 py-2.5 bg-blue-600 text-white rounded-lg font-medium shadow-lg shadow-blue-600/30 hover:bg-blue-700 transition-all transform hover:scale-105 flex items-center gap-2">
+                <span>Complete Setup</span>
+                <i class="fas fa-check-circle"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Document Modal -->
+    <div id="docModal" class="fixed inset-0 z-[60] hidden">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="closeModal()"></div>
+        <div class="absolute inset-y-0 right-0 w-full md:w-[600px] bg-white shadow-2xl transform transition-transform duration-300 translate-x-full flex flex-col" id="modalPanel">
+            <div class="p-6 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+                <h3 class="text-xl font-bold text-slate-900" id="modalTitle">Document Title</h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 transition-colors">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-8 prose prose-slate max-w-none" id="modalContent">
+                <!-- Content injected via JS -->
+            </div>
+            <div class="p-6 border-t border-slate-200 bg-slate-50">
+                <button onclick="closeModal()" class="w-full py-3 bg-white border border-slate-300 text-slate-700 font-semibold rounded-lg hover:bg-slate-50 transition-colors shadow-sm">
+                    Close Document
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="fixed inset-0 z-[70] hidden flex items-center justify-center">
+        <div class="absolute inset-0 bg-slate-900/80 backdrop-blur-sm"></div>
+        <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full mx-4 relative z-10 transform scale-95 opacity-0 transition-all duration-300" id="successPanel">
+            <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i class="fas fa-check text-4xl text-green-600"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-center text-slate-900 mb-2">Agreement Executed</h2>
+            <p class="text-center text-slate-600 mb-8">Your account agreement has been successfully signed and submitted. Welcome to Bluice Ocean International.</p>
+            <div class="space-y-3">
+                <div class="flex justify-between text-sm border-b border-slate-100 pb-2">
+                    <span class="text-slate-500">Reference ID</span>
+                    <span class="font-mono font-medium text-slate-900">#BLU-2023-8842</span>
+                </div>
+                <div class="flex justify-between text-sm border-b border-slate-100 pb-2">
+                    <span class="text-slate-500">Timestamp</span>
+                    <span class="font-medium text-slate-900" id="timestamp"></span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-slate-500">Status</span>
+                    <span class="font-medium text-green-600">Active</span>
+                </div>
+            </div>
+            <button onclick="window.location.reload()" class="w-full mt-8 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors shadow-lg shadow-blue-600/20">
+                Go to Dashboard
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- State Management ---
+        let currentStep = 1;
+        const totalSteps = 4;
+        
+        // --- Step Logic ---
+        function updateUI() {
+            // Update Progress Line
+            const progress = ((currentStep - 1) / (totalSteps - 1)) * 100;
+            document.getElementById('progressLine').style.width = `${progress}%`;
+
+            // Update Circles
+            for (let i = 1; i <= totalSteps; i++) {
+                const circle = document.getElementById(`step${i}-circle`);
+                const label = circle.nextElementSibling;
+                
+                if (i < currentStep) {
+                    // Completed
+                    circle.className = "w-10 h-10 rounded-full bg-green-500 text-white flex items-center justify-center font-bold border-4 border-white shadow-md transition-colors duration-300";
+                    circle.innerHTML = '<i class="fas fa-check"></i>';
+                    label.classList.remove('text-slate-500');
+                    label.classList.add('text-slate-900');
+                } else if (i === currentStep) {
+                    // Active
+                    circle.className = "w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold border-4 border-white shadow-md transition-colors duration-300";
+                    circle.innerText = i;
+                    label.classList.remove('text-slate-500');
+                    label.classList.add('text-slate-900', 'font-bold');
+                } else {
+                    // Pending
+                    circle.className = "w-10 h-10 rounded-full bg-white text-slate-500 border-4 border-slate-200 flex items-center justify-center font-bold shadow-sm transition-colors duration-300";
+                    circle.innerText = i;
+                    label.classList.remove('text-slate-900', 'font-bold');
+                    label.classList.add('text-slate-500');
+                }
+            }
+
+            // Show/Hide Sections
+            document.querySelectorAll('.step-content').forEach((el, index) => {
+                if (index + 1 === currentStep) {
+                    el.classList.remove('hidden');
+                    // Small animation
+                    el.animate([
+                        { opacity: 0, transform: 'translateY(10px)' },
+                        { opacity: 1, transform: 'translateY(0)' }
+                    ], { duration: 300, easing: 'ease-out' });
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+
+            // Button States
+            document.getElementById('prevBtn').disabled = currentStep === 1;
+            
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
+
+            if (currentStep === totalSteps) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+                validateStep4(); // Check if signature exists
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+                validateStep(); // Check current step validity
+            }
+        }
+
+        function changeStep(direction) {
+            if (direction === 1 && !isStepValid(currentStep)) return;
+            
+            currentStep += direction;
+            if (currentStep < 1) currentStep = 1;
+            if (currentStep > totalSteps) currentStep = totalSteps;
+            
+            updateUI();
+        }
+
+        function isStepValid(step) {
+            if (step === 2) {
+                const checkboxes = document.querySelectorAll('#step2 input[type="checkbox"]');
+                return Array.from(checkboxes).every(cb => cb.checked);
+            }
+            if (step === 3) {
+                return document.getElementById('finalAgree').checked;
+            }
+            return true;
+        }
+
+        function validateStep() {
+            const nextBtn = document.getElementById('nextBtn');
+            if (currentStep === 2) {
+                const checkboxes = document.querySelectorAll('#step2 input[type="checkbox"]');
+                const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+                nextBtn.disabled = !allChecked;
+            } else if (currentStep === 3) {
+                nextBtn.disabled = !document.getElementById('finalAgree').checked;
+            } else {
+                nextBtn.disabled = false;
+            }
+        }
+
+        function validateStep4() {
+            // Placeholder for signature validation logic
+            // In a real app, check if canvas has drawing data
+        }
+
+        // --- Event Listeners for Validation ---
+        function checkStep2() {
+            const checkboxes = document.querySelectorAll('#step2 input[type="checkbox"]');
+            const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+            document.getElementById('nextBtn').disabled = !allChecked;
+        }
+
+        function checkStep3() {
+            document.getElementById('nextBtn').disabled = !document.getElementById('finalAgree').checked;
+        }
+
+        // --- Modal Logic ---
+        const docs = {
+            terms: {
+                title: "Terms of Service",
+                content: `
+                    <h4>1. Acceptance of Terms</h4>
+                    <p>By accessing or using the Bluice Ocean International trading platform, you agree to be bound by these Terms of Service. If you do not agree to all terms and conditions, you may not access the service.</p>
+                    
+                    <h4>2. Description of Service</h4>
+                    <p>Bluice Ocean provides an electronic trading platform for securities, derivatives, and other financial instruments. We reserve the right to modify or discontinue the service at any time.</p>
+                    
+                    <h4>3. Account Registration</h4>
+                    <p>You must provide accurate and complete information during registration. You are responsible for maintaining the confidentiality of your account credentials.</p>
+                    
+                    <h4>4. Trading Rules</h4>
+                    <p>All orders placed through our platform are subject to verification and acceptance. We reserve the right to refuse any order that violates exchange rules or appears suspicious.</p>
+                `
+            },
+            privacy: {
+                title: "Privacy Policy",
+                content: `
+                    <h4>1. Data Collection</h4>
+                    <p>We collect personal information necessary to provide brokerage services, including identity verification, financial data, and trading history.</p>
+                    
+                    <h4>2. Use of Information</h4>
+                    <p>Your data is used to execute trades, comply with legal obligations, and improve our services. We do not sell your personal information to third parties.</p>
+                    
+                    <h4>3. Security</h4>
+                    <p>We implement industry-standard security measures including 256-bit encryption and multi-factor authentication to protect your data.</p>
+                `
+            },
+            trading: {
+                title: "Trading Risk Disclosure",
+                content: `
+                    <h4>Risk Warning</h4>
+                    <p>Trading in financial instruments carries significant risk. You should carefully consider whether trading is suitable for you in light of your circumstances, knowledge, and financial resources.</p>
+                    
+                    <h4>Market Risk</h4>
+                    <p>The value of investments may fluctuate. You may lose all or more than your initial investment. Past performance is not indicative of future results.</p>
+                    
+                    <h4>Leverage Risk</h4>
+                    <p>Trading on margin carries a high level of risk. A small market movement can result in substantial losses exceeding your deposited funds.</p>
+                `
+            },
+            margin: {
+                title: "Margin Account Agreement",
+                content: `
+                    <h4>1. Margin Privileges</h4>
+                    <p>This agreement governs the terms under which Bluice Ocean extends credit to you for the purchase of securities.</p>
+                    
+                    <h4>2. Maintenance Requirements</h4>
+                    <p>You agree to maintain the minimum equity required by Regulation T and our internal risk management policies. Failure to meet margin calls may result in liquidation.</p>
+                `
+            }
+        };
+
+        function openModal(docKey) {
+            const modal = document.getElementById('docModal');
+            const panel = document.getElementById('modalPanel');
+            const doc = docs[docKey];
+            
+            document.getElementById('modalTitle').innerText = doc.title;
+            document.getElementById('modalContent').innerHTML = doc.content;
+            
+            modal.classList.remove('hidden');
+            // Small delay to allow display:block to apply before transform
+            setTimeout(() => {
+                panel.classList.remove('translate-x-full');
+            }, 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('docModal');
+            const panel = document.getElementById('modalPanel');
+            
+            panel.classList.add('translate-x-full');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // --- Canvas Signature Logic ---
+        const canvas = document.getElementById('signatureCanvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+        let hasSigned = false;
+
+        function resizeCanvas() {
+            const parent = canvas.parentElement;
+            canvas.width = parent.clientWidth;
+            canvas.height = parent.clientHeight;
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = '#0f172a';
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        // Initial resize
+        setTimeout(resizeCanvas, 100);
+
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function startDraw(e) {
+            isDrawing = true;
+            const pos = getPos(e);
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+            e.preventDefault();
+            
+            // Hide placeholder
+            document.getElementById('sigPlaceholder').style.opacity = '0';
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            const pos = getPos(e);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+            hasSigned = true;
+            e.preventDefault();
+        }
+
+        function endDraw() {
+            isDrawing = false;
+            ctx.beginPath(); // Reset path
+        }
+
+        // Mouse Events
+        canvas.addEventListener('mousedown', startDraw);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', endDraw);
+        canvas.addEventListener('mouseout', endDraw);
+
+        // Touch Events
+        canvas.addEventListener('touchstart', startDraw);
+        canvas.addEventListener('touchmove', draw);
+        canvas.addEventListener('touchend', endDraw);
+
+        function clearSignature() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            hasSigned = false;
+            document.getElementById('sigPlaceholder').style.opacity = '1';
+        }
+
+        // --- Submission ---
+        function submitAgreement() {
+            if (!hasSigned) {
+                alert("Please provide your digital signature to proceed.");
+                return;
+            }
+
+            // Show success modal
+            const modal = document.getElementById('successModal');
+            const panel = document.getElementById('successPanel');
+            
+            // Set timestamp
+            const now = new Date();
+            document.getElementById('timestamp').innerText = now.toLocaleString();
+            
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                panel.classList.remove('scale-95', 'opacity-0');
+                panel.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        // Initialize
+        updateUI();
+    </script>
+</body>
+</html>

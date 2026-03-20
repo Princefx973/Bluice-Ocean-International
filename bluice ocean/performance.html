@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bluice Ocean International | Market Performance Analytics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        ocean: {
+                            50: '#f0f9ff', 100: '#e0f2fe', 200: '#bae6fd', 300: '#7dd3fc',
+                            400: '#38bdf8', 500: '#0ea5e9', 600: '#0284c7', 700: '#0369a1',
+                            800: '#075985', 900: '#0c4a6e', 950: '#082f49',
+                        },
+                        performance: {
+                            gain: '#10b981',
+                            loss: '#ef4444',
+                            neutral: '#6b7280',
+                            highlight: '#f59e0b'
+                        },
+                        deep: { 900: '#0a1628', 800: '#0f1d32', 700: '#162544', 600: '#1e3a5f' }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { background-color: #0a1628; color: #e2e8f0; overflow-x: hidden; }
+        .glass-panel {
+            background: rgba(15, 29, 50, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.15);
+        }
+        .glass-panel-active {
+            border-color: rgba(16, 185, 129, 0.5);
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.15);
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, #10b981 0%, #38bdf8 50%, #0ea5e9 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .metric-card { transition: all 0.3s ease; }
+        .metric-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+        .ticker-tape { animation: scroll 40s linear infinite; }
+        @keyframes scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .pulse-green { animation: pulse-green 2s infinite; }
+        @keyframes pulse-green { 0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); } 50% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); } }
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        .performance-bar { transition: width 1s ease-out; }
+        .heatmap-cell { transition: all 0.2s ease; }
+        .heatmap-cell:hover { transform: scale(1.1); z-index: 10; }
+    </style>
+</head>
+<body class="font-sans antialiased">
+
+    <!-- Live Performance Ticker -->
+    <div class="fixed top-0 w-full z-50 bg-deep-900 border-b border-ocean-800/30 overflow-hidden">
+        <div class="flex items-center py-2">
+            <div class="flex-shrink-0 px-4 bg-performance-gain text-deep-900 text-xs font-bold py-1">LIVE PERFORMANCE</div>
+            <div class="flex-1 overflow-hidden">
+                <div class="ticker-tape flex items-center whitespace-nowrap" id="performanceTicker">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-8 w-full z-40 px-6 py-4 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-performance-gain to-ocean-600 flex items-center justify-center pulse-green">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-serif text-xl font-bold text-white tracking-wide">BLUICE OCEAN</h1>
+                    <p class="text-xs text-performance-gain tracking-widest uppercase">Performance Analytics</p>
+                </div>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#overview" class="text-sm text-gray-300 hover:text-performance-gain transition-colors">Overview</a>
+                <a href="#returns" class="text-sm text-gray-300 hover:text-performance-gain transition-colors">Returns</a>
+                <a href="#attribution" class="text-sm text-gray-300 hover:text-performance-gain transition-colors">Attribution</a>
+                <a href="#benchmark" class="text-sm text-gray-300 hover:text-performance-gain transition-colors">Benchmark</a>
+                <a href="#history" class="text-sm text-gray-300 hover:text-performance-gain transition-colors">History</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Performance Overview -->
+    <section id="overview" class="relative min-h-screen flex items-center pt-20 overflow-hidden">
+        <div class="absolute inset-0">
+            <div class="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_20%_50%,rgba(16,185,129,0.15)_0%,transparent_50%)]"></div>
+            <div class="absolute bottom-0 right-0 w-full h-full bg-[radial-gradient(circle_at_80%_50%,rgba(56,189,248,0.15)_0%,transparent_50%)]"></div>
+        </div>
+
+        <div class="relative max-w-7xl mx-auto px-6 py-20">
+            <div class="text-center mb-12 reveal">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-performance-gain/20 border border-performance-gain/30 text-performance-gain text-sm font-medium mb-6">
+                    <span class="w-2 h-2 rounded-full bg-performance-gain animate-pulse"></span>
+                    Outperforming 94% of Peers
+                </div>
+                <h1 class="font-serif text-5xl md:text-7xl font-bold mb-6">
+                    Market Performance <br>
+                    <span class="text-gradient">Excellence</span>
+                </h1>
+                <p class="text-lg text-gray-400 max-w-2xl mx-auto">
+                    Bluice Ocean International delivers consistent alpha through disciplined execution and adaptive strategies across market cycles.
+                </p>
+            </div>
+
+            <!-- Key Performance Metrics -->
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                <div class="metric-card glass-panel glass-panel-active rounded-2xl p-6 reveal">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs text-gray-500 uppercase tracking-wider">Since Inception</span>
+                        <svg class="w-5 h-5 text-performance-gain" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                        </svg>
+                    </div>
+                    <div class="text-4xl font-bold text-white mb-2 counter-value" data-target="342.8">0</div>
+                    <div class="text-performance-gain text-sm font-medium">+342.8% Total Return</div>
+                    <div class="text-xs text-gray-500 mt-1">CAGR: 24.6%</div>
+                </div>
+
+                <div class="metric-card glass-panel rounded-2xl p-6 reveal" style="transition-delay: 0.1s">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs text-gray-500 uppercase tracking-wider">YTD 2026</span>
+                        <svg class="w-5 h-5 text-performance-gain" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                        </svg>
+                    </div>
+                    <div class="text-4xl font-bold text-white mb-2 counter-value" data-target="28.4">0</div>
+                    <div class="text-performance-gain text-sm font-medium">+28.4% YTD</div>
+                    <div class="text-xs text-gray-500 mt-1">vs S&P: +18.2%</div>
+                </div>
+
+                <div class="metric-card glass-panel rounded-2xl p-6 reveal" style="transition-delay: 0.2s">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs text-gray-500 uppercase tracking-wider">Sharpe Ratio</span>
+                        <svg class="w-5 h-5 text-performance-highlight" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="text-4xl font-bold text-white mb-2 counter-value" data-target="2.4">0</div>
+                    <div class="text-performance-highlight text-sm font-medium">2.4 Sharpe Ratio</div>
+                    <div class="text-xs text-gray-500 mt-1">Risk-adjusted return</div>
+                </div>
+
+                <div class="metric-card glass-panel rounded-2xl p-6 reveal" style="transition-delay: 0.3s">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs text-gray-500 uppercase tracking-wider">Max Drawdown</span>
+                        <svg class="w-5 h-5 text-performance-loss" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path>
+                        </svg>
+                    </div>
+                    <div class="text-4xl font-bold text-white mb-2">-12.4%</div>
+                    <div class="text-performance-loss text-sm font-medium">Max Drawdown</div>
+                    <div class="text-xs text-gray-500 mt-1">vs Benchmark: -18.2%</div>
+                </div>
+            </div>
+
+            <!-- Quick Stats Row -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 reveal">
+                <div class="glass-panel rounded-xl p-4 text-center">
+                    <div class="text-2xl font-bold text-performance-gain">94%</div>
+                    <div class="text-xs text-gray-500">Win Rate</div>
+                </div>
+                <div class="glass-panel rounded-xl p-4 text-center">
+                    <div class="text-2xl font-bold text-white">18.2%</div>
+                    <div class="text-xs text-gray-500">Volatility</div>
+                </div>
+                <div class="glass-panel rounded-xl p-4 text-center">
+                    <div class="text-2xl font-bold text-white">0.82</div>
+                    <div class="text-xs text-gray-500">Beta</div>
+                </div>
+                <div class="glass-panel rounded-xl p-4 text-center">
+                    <div class="text-2xl font-bold text-performance-gain">+8.4%</div>
+                    <div class="text-xs text-gray-500">Alpha</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Returns Analysis -->
+    <section id="returns" class="py-24 bg-deep-800/30">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Main Performance Chart -->
+                <div class="lg:col-span-2 glass-panel rounded-2xl p-8 reveal">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                        <div>
+                            <h3 class="text-2xl font-bold text-white">Cumulative Performance</h3>
+                            <p class="text-sm text-gray-400">Growth of $10,000 since inception (2018)</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="updateTimeframe('YTD')" class="tf-btn px-4 py-2 rounded-lg text-sm font-medium bg-performance-gain text-deep-900" data-tf="YTD">YTD</button>
+                            <button onclick="updateTimeframe('1Y')" class="tf-btn px-4 py-2 rounded-lg text-sm font-medium bg-deep-800 text-gray-400 hover:text-white" data-tf="1Y">1Y</button>
+                            <button onclick="updateTimeframe('3Y')" class="tf-btn px-4 py-2 rounded-lg text-sm font-medium bg-deep-800 text-gray-400 hover:text-white" data-tf="3Y">3Y</button>
+                            <button onclick="updateTimeframe('5Y')" class="tf-btn px-4 py-2 rounded-lg text-sm font-medium bg-deep-800 text-gray-400 hover:text-white" data-tf="5Y">5Y</button>
+                            <button onclick="updateTimeframe('ALL')" class="tf-btn px-4 py-2 rounded-lg text-sm font-medium bg-deep-800 text-gray-400 hover:text-white" data-tf="ALL">ALL</button>
+                        </div>
+                    </div>
+                    <div class="h-96">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                    <div class="grid grid-cols-3 gap-4 mt-6 pt-6 border-t border-gray-800">
+                        <div class="text-center">
+                            <div class="text-sm text-gray-500 mb-1">Bluice Ocean</div>
+                            <div class="text-xl font-bold text-performance-gain">$44,280</div>
+                            <div class="text-xs text-performance-gain">+342.8%</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-sm text-gray-500 mb-1">S&P 500</div>
+                            <div class="text-xl font-bold text-ocean-400">$28,450</div>
+                            <div class="text-xs text-ocean-400">+184.5%</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-sm text-gray-500 mb-1">MSCI World</div>
+                            <div class="text-xl font-bold text-gray-400">$24,120</div>
+                            <div class="text-xs text-gray-400">+141.2%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Monthly Returns Heatmap -->
+                <div class="glass-panel rounded-2xl p-6 reveal">
+                    <h3 class="text-lg font-bold text-white mb-4">Monthly Returns (%)</h3>
+                    <div class="space-y-2" id="heatmapContainer">
+                        <!-- Generated by JS -->
+                    </div>
+                    <div class="flex justify-between items-center mt-4 pt-4 border-t border-gray-800 text-xs">
+                        <span class="text-gray-500">Negative</span>
+                        <div class="flex gap-1">
+                            <div class="w-4 h-4 rounded bg-performance-loss/30"></div>
+                            <div class="w-4 h-4 rounded bg-performance-loss/60"></div>
+                            <div class="w-4 h-4 rounded bg-performance-loss"></div>
+                        </div>
+                        <span class="text-gray-500">Positive</span>
+                        <div class="flex gap-1">
+                            <div class="w-4 h-4 rounded bg-performance-gain/30"></div>
+                            <div class="w-4 h-4 rounded bg-performance-gain/60"></div>
+                            <div class="w-4 h-4 rounded bg-performance-gain"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Return Attribution -->
+    <section id="attribution" class="py-24">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-12 reveal">
+                <h2 class="font-serif text-4xl font-bold mb-4">Performance Attribution</h2>
+                <p class="text-gray-400">Where alpha is generated across strategies and sectors</p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-8">
+                <!-- Strategy Attribution -->
+                <div class="glass-panel rounded-2xl p-8 reveal">
+                    <h3 class="text-lg font-bold text-white mb-6">By Strategy</h3>
+                    <div class="space-y-6">
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm text-gray-300">Multi-Factor Alpha</span>
+                                <span class="text-sm font-bold text-performance-gain">+12.4%</span>
+                            </div>
+                            <div class="h-2 bg-deep-900 rounded-full overflow-hidden">
+                                <div class="h-full w-[45%] bg-gradient-to-r from-performance-gain to-ocean-400 rounded-full performance-bar"></div>
+                            </div>
+                            <div class="text-xs text-gray-500 mt-1">45% of total return</div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm text-gray-300">Statistical Arbitrage</span>
+                                <span class="text-sm font-bold text-performance-gain">+6.8%</span>
+                            </div>
+                            <div class="h-2 bg-deep-900 rounded-full overflow-hidden">
+                                <div class="h-full w-[25%] bg-gradient-to-r from-ocean-400 to-blue-500 rounded-full performance-bar" style="transition-delay: 0.1s"></div>
+                            </div>
+                            <div class="text-xs text-gray-500 mt-1">25% of total return</div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm text-gray-300">Trend Momentum</span>
+                                <span class="text-sm font-bold text-performance-gain">+5.2%</span>
+                            </div>
+                            <div class="h-2 bg-deep-900 rounded-full overflow-hidden">
+                                <div class="h-full w-[18%] bg-gradient-to-r from-blue-500 to-purple-500 rounded-full performance-bar" style="transition-delay: 0.2s"></div>
+                            </div>
+                            <div class="text-xs text-gray-500 mt-1">18% of total return</div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm text-gray-300">Event Driven</span>
+                                <span class="text-sm font-bold text-performance-gain">+2.8%</span>
+                            </div>
+                            <div class="h-2 bg-deep-900 rounded-full overflow-hidden">
+                                <div class="h-full w-[12%] bg-gradient-to-r from-purple-500 to-pink-500 rounded-full performance-bar" style="transition-delay: 0.3s"></div>
+                            </div>
+                            <div class="text-xs text-gray-500 mt-1">12% of total return</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sector Attribution -->
+                <div class="glass-panel rounded-2xl p-8 reveal">
+                    <h3 class="text-lg font-bold text-white mb-6">By Sector</h3>
+                    <div class="h-64">
+                        <canvas id="sectorChart"></canvas>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 mt-6">
+                        <div class="flex items-center gap-2">
+                            <div class="w-3 h-3 rounded-full bg-ocean-400"></div>
+                            <span class="text-sm text-gray-400">Technology (32%)</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-3 h-3 rounded-full bg-performance-gain"></div>
+                            <span class="text-sm text-gray-400">Healthcare (24%)</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-3 h-3 rounded-full bg-performance-highlight"></div>
+                            <span class="text-sm text-gray-400">Financials (18%)</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-3 h-3 rounded-full bg-purple-500"></div>
+                            <span class="text-sm text-gray-400">Consumer (16%)</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-3 h-3 rounded-full bg-blue-600"></div>
+                            <span class="text-sm text-gray-400">Energy (6%)</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-3 h-3 rounded-full bg-gray-500"></div>
+                            <span class="text-sm text-gray-400">Other (4%)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Benchmark Comparison -->
+    <section id="benchmark" class="py-24 bg-deep-800/30">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="glass-panel rounded-2xl p-8 reveal">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+                    <div>
+                        <h3 class="text-2xl font-bold text-white">Benchmark Comparison</h3>
+                        <p class="text-sm text-gray-400">Annualized returns vs major indices</p>
+                    </div>
+                    <div class="flex gap-4 text-sm">
+                        <div class="flex items-center gap-2">
+                            <div class="w-4 h-4 rounded bg-performance-gain"></div>
+                            <span class="text-gray-300">Bluice Ocean</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-4 h-4 rounded bg-ocean-400"></div>
+                            <span class="text-gray-300">S&P 500</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-4 h-4 rounded bg-gray-500"></div>
+                            <span class="text-gray-300">Hedge Fund Index</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="h-80">
+                    <canvas id="benchmarkChart"></canvas>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-6 mt-8 pt-8 border-t border-gray-800">
+                    <div class="text-center p-4 rounded-xl bg-deep-900/50">
+                        <div class="text-3xl font-bold text-performance-gain mb-1">+24.6%</div>
+                        <div class="text-sm text-gray-400">Bluice Ocean CAGR</div>
+                        <div class="text-xs text-performance-gain mt-1">Top Decile</div>
+                    </div>
+                    <div class="text-center p-4 rounded-xl bg-deep-900/50">
+                        <div class="text-3xl font-bold text-ocean-400 mb-1">+14.2%</div>
+                        <div class="text-sm text-gray-400">S&P 500 CAGR</div>
+                        <div class="text-xs text-gray-500 mt-1">Market Benchmark</div>
+                    </div>
+                    <div class="text-center p-4 rounded-xl bg-deep-900/50">
+                        <div class="text-3xl font-bold text-gray-400 mb-1">+8.4%</div>
+                        <div class="text-sm text-gray-400">Hedge Fund Index</div>
+                        <div class="text-xs text-gray-500 mt-1">Peer Average</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Historical Performance Table -->
+    <section id="history" class="py-24">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="glass-panel rounded-2xl overflow-hidden reveal">
+                <div class="p-6 border-b border-gray-800">
+                    <h3 class="text-xl font-bold text-white">Annual Performance History</h3>
+                    <p class="text-sm text-gray-400">Year-by-year breakdown since fund inception</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-deep-800/50 text-gray-400 text-xs uppercase">
+                            <tr>
+                                <th class="px-6 py-4 font-medium">Year</th>
+                                <th class="px-6 py-4 font-medium text-right">Bluice Ocean</th>
+                                <th class="px-6 py-4 font-medium text-right">S&P 500</th>
+                                <th class="px-6 py-4 font-medium text-right">Outperformance</th>
+                                <th class="px-6 py-4 font-medium text-right">Rank (Percentile)</th>
+                                <th class="px-6 py-4 font-medium text-center">Key Events</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-800 text-sm" id="performanceTable">
+                            <tr class="hover:bg-deep-800/30 transition-colors">
+                                <td class="px-6 py-4 font-semibold text-white">2026 YTD</td>
+                                <td class="px-6 py-4 text-right text-performance-gain font-bold">+28.4%</td>
+                                <td class="px-6 py-4 text-right text-ocean-400">+18.2%</td>
+                                <td class="px-6 py-4 text-right text-performance-gain">+10.2%</td>
+                                <td class="px-6 py-4 text-right text-performance-gain">94th</td>
+                                <td class="px-6 py-4 text-center"><span class="px-2 py-1 rounded-full bg-performance-gain/20 text-performance-gain text-xs">AI Boom</span></td>
+                            </tr>
+                            <tr class="hover:bg-deep-800/30 transition-colors">
+                                <td class="px-6 py-4 font-semibold text-white">2025</td>
+                                <td class="px-6 py-4 text-right text-performance-gain font-bold">+31.2%</td>
+                                <td class="px-6 py-4 text-right text-ocean-400">+23.4%</td>
+                                <td class="px-6 py-4 text-right text-performance-gain">+7.8%</td>
+                                <td class="px-6 py-4 text-right text-performance-gain">91st</td>
+                                <td class="px-6 py-4 text-center"><span class="px-2 py-1 rounded-full bg-ocean-400/20 text-ocean-400 text-xs">Tech Rally</span></td>
+                            </tr>
+                            <tr class="hover:bg-deep-800/30 transition-colors">
+                                <td class="px-6 py-4 font-semibold text-white">2024</td>
+                                <td class="px-6 py-4 text-right text-performance-gain font-bold">+22.8%</td>
+                                <td class="px-6 py-4 text-right text-ocean-400">+24.2%</td>
+                                <td class="px-6 py-4 text-right text-performance-loss">-1.4%</td>
+                                <td class="px-6 py-4 text-right text-performance-highlight">72nd</td>
+                                <td class="px-6 py-4 text-center"><span class="px-2 py-1 rounded-full bg-performance-highlight/20 text-performance-highlight text-xs">Rate Cuts</span></td>
+                            </tr>
+                            <tr class="hover:bg-deep-800/30 transition-colors">
+                                <td class="px-6 py-4 font-semibold text-white">2023</td>
+                                <td class="px-6 py-4 text-right text-performance-gain font-bold">+38.6%</td>
+                                <td class="px-6 py-4 text-right text-ocean-400">+24.2%</td>
+                                <td class="px-6 py-4 text-right text-performance-gain">+14.4%</td>
+                                <td class="px-6 py-4 text-right text-performance-gain">96th</td>
+                                <td class="px-6 py-4 text-center"><span class="px-2 py-1 rounded-full bg-performance-gain/20 text-performance-gain text-xs">Recovery</span></td>
+                            </tr>
+                            <tr class="hover:bg-deep-800/30 transition-colors">
+                                <td class="px-6 py-4 font-semibold text-white">2022</td>
+                                <td class="px-6 py-4 text-right text-performance-loss font-bold">-8.4%</td>
+                                <td class="px-6 py-4 text-right text-performance-loss">-19.4%</td>
+                                <td class="px-6 py-4 text-right text-performance-gain">+11.0%</td>
+                                <td class="px-6 py-4 text-right text-performance-gain">88th</td>
+                                <td class="px-6 py-4 text-center"><span class="px-2 py-1 rounded-full bg-performance-loss/20 text-performance-loss text-xs">Bear Market</span></td>
+                            </tr>
+                            <tr class="hover:bg-deep-800/30 transition-colors">
+                                <td class="px-6 py-4 font-semibold text-white">2021</td>
+                                <td class="px-6 py-4 text-right text-performance-gain font-bold">+42.4%</td>
+                                <td class="px-6 py-4 text-right text-ocean-400">+26.9%</td>
+                                <td class="px-6 py-4 text-right text-performance-gain">+15.5%</td>
+                                <td class="px-6 py-4 text-right text-performance-gain">98th</td>
+                                <td class="px-6 py-4 text-center"><span class="px-2 py-1 rounded-full bg-performance-gain/20 text-performance-gain text-xs">Post-COVID</span></td>
+                            </tr>
+                            <tr class="hover:bg-deep-800/30 transition-colors">
+                                <td class="px-6 py-4 font-semibold text-white">2020</td>
+                                <td class="px-6 py-4 text-right text-performance-gain font-bold">+35.2%</td>
+                                <td class="px-6 py-4 text-right text-ocean-400">+16.3%</td>
+                                <td class="px-6 py-4 text-right text-performance-gain">+18.9%</td>
+                                <td class="px-6 py-4 text-right text-performance-gain">95th</td>
+                                <td class="px-6 py-4 text-center"><span class="px-2 py-1 rounded-full bg-performance-gain/20 text-performance-gain text-xs">Pandemic</span></td>
+                            </tr>
+                            <tr class="hover:bg-deep-800/30 transition-colors">
+                                <td class="px-6 py-4 font-semibold text-white">2019</td>
+                                <td class="px-6 py-4 text-right text-performance-gain font-bold">+28.6%</td>
+                                <td class="px-6 py-4 text-right text-ocean-400">+28.9%</td>
+                                <td class="px-6 py-4 text-right text-performance-loss">-0.3%</td>
+                                <td class="px-6 py-4 text-right text-performance-highlight">65th</td>
+                                <td class="px-6 py-4 text-center"><span class="px-2 py-1 rounded-full bg-ocean-400/20 text-ocean-400 text-xs">Bull Run</span></td>
+                            </tr>
+                            <tr class="hover:bg-deep-800/30 transition-colors">
+                                <td class="px-6 py-4 font-semibold text-white">2018</td>
+                                <td class="px-6 py-4 text-right text-performance-loss font-bold">-4.2%</td>
+                                <td class="px-6 py-4 text-right text-performance-loss">-6.2%</td>
+                                <td class="px-6 py-4 text-right text-performance-gain">+2.0%</td>
+                                <td class="px-6 py-4 text-right text-performance-gain">78th</td>
+                                <td class="px-6 py-4 text-center"><span class="px-2 py-1 rounded-full bg-performance-loss/20 text-performance-loss text-xs">Inception</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Rolling Performance -->
+    <section class="py-24 bg-deep-800/30">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid lg:grid-cols-2 gap-8">
+                <div class="glass-panel rounded-2xl p-8 reveal">
+                    <h3 class="text-lg font-bold text-white mb-6">Rolling 12-Month Returns</h3>
+                    <div class="h-64">
+                        <canvas id="rollingChart"></canvas>
+                    </div>
+                    <p class="text-sm text-gray-400 mt-4">Consistent outperformance across rolling periods with lower volatility</p>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-8 reveal">
+                    <h3 class="text-lg font-bold text-white mb-6">Risk-Return Profile</h3>
+                    <div class="h-64">
+                        <canvas id="riskReturnChart"></canvas>
+                    </div>
+                    <p class="text-sm text-gray-400 mt-4">Superior risk-adjusted returns vs peers and benchmarks</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="py-24 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-r from-performance-gain/20 to-ocean-900/50"></div>
+        <div class="relative max-w-4xl mx-auto px-6 text-center reveal">
+            <h2 class="font-serif text-4xl md:text-5xl font-bold mb-6">Join Top-Tier Performance</h2>
+            <p class="text-xl text-gray-300 mb-8">Access institutional-grade returns with Bluice Ocean International</p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button class="px-8 py-4 bg-performance-gain hover:bg-green-600 text-deep-900 font-semibold rounded-full transition-all">
+                    View Fund Prospectus
+                </button>
+                <button class="px-8 py-4 border border-white/30 text-white font-semibold rounded-full hover:bg-white/10 transition-all">
+                    Schedule Performance Review
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Performance Ticker Data
+        const performanceData = [
+            { label: 'YTD Return', value: '+28.4%', status: 'up' },
+            { label: '1-Year', value: '+31.2%', status: 'up' },
+            { label: '3-Year CAGR', value: '+26.8%', status: 'up' },
+            { label: '5-Year CAGR', value: '+24.6%', status: 'up' },
+            { label: 'Since Inception', value: '+342.8%', status: 'up' },
+            { label: 'Sharpe Ratio', value: '2.4', status: 'neutral' },
+            { label: 'Alpha', value: '+8.4%', status: 'up' },
+            { label: 'Beta', value: '0.82', status: 'neutral' },
+            { label: 'Win Rate', value: '94%', status: 'up' },
+            { label: 'Max Drawdown', value: '-12.4%', status: 'down' }
+        ];
+
+        function initTicker() {
+            const ticker = document.getElementById('performanceTicker');
+            const content = performanceData.map(item => {
+                const color = item.status === 'up' ? 'text-performance-gain' : 
+                             item.status === 'down' ? 'text-performance-loss' : 'text-white';
+                const arrow = item.status === 'up' ? '▲' : item.status === 'down' ? '▼' : '•';
+                return `
+                    <span class="inline-flex items-center gap-2 mx-6 text-sm">
+                        <span class="text-gray-400">${item.label}</span>
+                        <span class="${color} font-bold font-mono">${arrow} ${item.value}</span>
+                    </span>
+                `;
+            }).join('');
+            ticker.innerHTML = content + content;
+        }
+
+        // Main Performance Chart
+        let performanceChart;
+        function initPerformanceChart() {
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, 'rgba(16, 185, 129, 0.2)');
+            gradient.addColorStop(1, 'rgba(16, 185, 129, 0)');
+
+            performanceChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026'],
+                    datasets: [
+                        {
+                            label: 'Bluice Ocean',
+                            data: [10000, 12860, 17387, 24763, 22683, 31439, 38611, 50658, 65045],
+                            borderColor: '#10b981',
+                            backgroundColor: gradient,
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#10b981'
+                        },
+                        {
+                            label: 'S&P 500',
+                            data: [10000, 12890, 14993, 19026, 15340, 19052, 23663, 29192, 34506],
+                            borderColor: '#38bdf8',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            fill: false,
+                            tension: 0.4,
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 29, 50, 0.95)',
+                            titleColor: '#fff',
+                            bodyColor: '#94a3b8',
+                            borderColor: 'rgba(16, 185, 129, 0.3)',
+                            borderWidth: 1,
+                            padding: 12,
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': $' + context.parsed.y.toLocaleString();
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#64748b' } },
+                        y: { 
+                            grid: { color: 'rgba(255,255,255,0.05)' }, 
+                            ticks: { 
+                                color: '#64748b',
+                                callback: value => '$' + (value/1000) + 'k'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateTimeframe(tf) {
+            // Update button states
+            document.querySelectorAll('.tf-btn').forEach(btn => {
+                if(btn.dataset.tf === tf) {
+                    btn.classList.remove('bg-deep-800', 'text-gray-400');
+                    btn.classList.add('bg-performance-gain', 'text-deep-900');
+                } else {
+                    btn.classList.add('bg-deep-800', 'text-gray-400');
+                    btn.classList.remove('bg-performance-gain', 'text-deep-900');
+                }
+            });
+
+            // Simulate data update
+            const multipliers = { 'YTD': 1.28, '1Y': 1.31, '3Y': 2.05, '5Y': 3.02, 'ALL': 6.50 };
+            const baseData = [10000, 10500, 11200, 12800, 14200, 16800, 19500, 22800, 26500];
+            const newData = baseData.map(v => v * (multipliers[tf] || 1));
+            
+            performanceChart.data.datasets[0].data = newData;
+            performanceChart.update();
+        }
+
+        // Monthly Heatmap
+        function initHeatmap() {
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const years = ['2024', '2025', '2026'];
+            const returns = {
+                '2024': [2.4, 3.1, -1.2, 4.5, 3.8, 2.9, -0.8, 3.2, 4.1, 2.3, 5.6, 3.4],
+                '2025': [4.2, 2.8, 3.5, -2.1, 4.8, 3.2, 2.9, 4.5, 3.1, 2.7, 4.3, 5.2],
+                '2026': [3.8, 4.5, 6.2, null, null, null, null, null, null, null, null, null]
+            };
+
+            const container = document.getElementById('heatmapContainer');
+            
+            years.forEach(year => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-1';
+                
+                const yearLabel = document.createElement('div');
+                yearLabel.className = 'w-10 text-xs text-gray-500 font-mono';
+                yearLabel.textContent = year;
+                row.appendChild(yearLabel);
+
+                months.forEach((month, idx) => {
+                    const value = returns[year][idx];
+                    const cell = document.createElement('div');
+                    cell.className = 'heatmap-cell w-8 h-8 rounded flex items-center justify-center text-xs font-mono cursor-pointer';
+                    
+                    if (value === null) {
+                        cell.className += ' bg-deep-900 text-gray-600';
+                        cell.textContent = '-';
+                    } else {
+                        const intensity = Math.min(Math.abs(value) / 6, 1);
+                        const color = value >= 0 
+                            ? `rgba(16, 185, 129, ${0.2 + intensity * 0.8})`
+                            : `rgba(239, 68, 68, ${0.2 + intensity * 0.8})`;
+                        cell.style.backgroundColor = color;
+                        cell.style.color = intensity > 0.5 ? '#fff' : value >= 0 ? '#10b981' : '#ef4444';
+                        cell.textContent = value > 0 ? `+${value}` : value;
+                        cell.title = `${month} ${year}: ${value}%`;
+                    }
+                    
+                    row.appendChild(cell);
+                });
+                
+                container.appendChild(row);
+            });
+        }
+
+        // Sector Chart
+        function initSectorChart() {
+            const ctx = document.getElementById('sectorChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Technology', 'Healthcare', 'Financials', 'Consumer', 'Energy', 'Other'],
+                    datasets: [{
+                        data: [32, 24, 18, 16, 6, 4],
+                        backgroundColor: ['#38bdf8', '#10b981', '#f59e0b', '#8b5cf6', '#2563eb', '#6b7280'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        // Benchmark Chart
+        function initBenchmarkChart() {
+            const ctx = document.getElementById('benchmarkChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026 YTD'],
+                    datasets: [
+                        {
+                            label: 'Bluice Ocean',
+                            data: [-4.2, 28.6, 35.2, 42.4, -8.4, 38.6, 22.8, 31.2, 28.4],
+                            backgroundColor: '#10b981',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'S&P 500',
+                            data: [-6.2, 28.9, 16.3, 26.9, -19.4, 24.2, 24.2, 23.4, 18.2],
+                            backgroundColor: '#38bdf8',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Hedge Fund Index',
+                            data: [-2.8, 10.4, 11.8, 13.2, -4.2, 8.4, 7.2, 9.8, 8.4],
+                            backgroundColor: '#6b7280',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { color: '#94a3b8' } }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#64748b' } },
+                        y: { 
+                            grid: { color: 'rgba(255,255,255,0.05)' }, 
+                            ticks: { color: '#64748b', callback: v => v + '%' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Rolling Performance Chart
+        function initRollingChart() {
+            const ctx = document.getElementById('rollingChart').getContext('2d');
+            const months = Array.from({length: 24}, (_, i) => {
+                const d = new Date();
+                d.setMonth(d.getMonth() - 23 + i);
+                return d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+            });
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [
+                        {
+                            label: 'Bluice Ocean',
+                            data: Array.from({length: 24}, () => 20 + Math.random() * 20),
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'S&P 500',
+                            data: Array.from({length: 24}, () => 10 + Math.random() * 15),
+                            borderColor: '#38bdf8',
+                            borderDash: [5, 5],
+                            fill: false,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#64748b', maxTicksLimit: 6 } },
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b', callback: v => v + '%' } }
+                    }
+                }
+            });
+        }
+
+        // Risk-Return Scatter
+        function initRiskReturnChart() {
+            const ctx = document.getElementById('riskReturnChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'scatter',
+                data: {
+                    datasets: [
+                        {
+                            label: 'Bluice Ocean',
+                            data: [{x: 18.2, y: 24.6}],
+                            backgroundColor: '#10b981',
+                            pointRadius: 12,
+                            pointHoverRadius: 15
+                        },
+                        {
+                            label: 'S&P 500',
+                            data: [{x: 16.8, y: 14.2}],
+                            backgroundColor: '#38bdf8',
+                            pointRadius: 10
+                        },
+                        {
+                            label: 'Nasdaq',
+                            data: [{x: 22.4, y: 18.8}],
+                            backgroundColor: '#8b5cf6',
+                            pointRadius: 10
+                        },
+                        {
+                            label: 'Hedge Fund Avg',
+                            data: [{x: 8.4, y: 8.4}],
+                            backgroundColor: '#6b7280',
+                            pointRadius: 10
+                        },
+                        {
+                            label: 'Top Quartile HF',
+                            data: [{x: 12.2, y: 14.8}],
+                            backgroundColor: '#f59e0b',
+                            pointRadius: 10
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { color: '#94a3b8', boxWidth: 8 } },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': Return ' + context.parsed.y + '%, Vol ' + context.parsed.x + '%';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'Volatility (%)', color: '#64748b' },
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { color: '#64748b' }
+                        },
+                        y: {
+                            title: { display: true, text: 'Annual Return (%)', color: '#64748b' },
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { color: '#64748b' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Counter Animation
+        function animateCounters() {
+            const counters = document.querySelectorAll('.counter-value');
+            counters.forEach(counter => {
+                const target = parseFloat(counter.getAttribute('data-target'));
+                const isDecimal = target % 1 !== 0;
+                const duration = 2000;
+                const step = target / (duration / 16);
+                let current = 0;
+
+                const timer = setInterval(() => {
+                    current += step;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(timer);
+                    }
+                    counter.textContent = isDecimal ? current.toFixed(1) : Math.floor(current);
+                }, 16);
+            });
+        }
+
+        // Scroll Reveal
+        function initScrollReveal() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        if (entry.target.querySelector('.counter-value')) {
+                            animateCounters();
+                        }
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        }
+
+        // Navigation
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('bg-deep-900/95', 'backdrop-blur-xl', 'border-b', 'border-ocean-800/30');
+            } else {
+                nav.classList.remove('bg-deep-900/95', 'backdrop-blur-xl', 'border-b', 'border-ocean-800/30');
+            }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initTicker();
+            initPerformanceChart();
+            initHeatmap();
+            initSectorChart();
+            initBenchmarkChart();
+            initRollingChart();
+            initRiskReturnChart();
+            initScrollReveal();
+        });
+    </script>
+</body>
+</html>

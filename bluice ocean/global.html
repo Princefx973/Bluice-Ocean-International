@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bluice Ocean International | Global Stock Market Trading</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        ocean: {
+                            50: '#f0f9ff', 100: '#e0f2fe', 200: '#bae6fd', 300: '#7dd3fc',
+                            400: '#38bdf8', 500: '#0ea5e9', 600: '#0284c7', 700: '#0369a1',
+                            800: '#075985', 900: '#0c4a6e', 950: '#082f49',
+                        },
+                        market: {
+                            nyse: '#1d4ed8',
+                            nasdaq: '#06b6d4',
+                            lse: '#7c3aed',
+                            tse: '#dc2626',
+                            hsi: '#f59e0b',
+                            nse: '#10b981'
+                        },
+                        deep: { 900: '#0a1628', 800: '#0f1d32', 700: '#162544', 600: '#1e3a5f' }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { background-color: #0a1628; color: #e2e8f0; overflow-x: hidden; }
+        .glass-panel {
+            background: rgba(15, 29, 50, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.15);
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 50%, #0ea5e9 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .globe-container {
+            perspective: 1000px;
+        }
+        .globe {
+            animation: rotate 20s linear infinite;
+            transform-style: preserve-3d;
+        }
+        @keyframes rotate {
+            from { transform: rotateY(0deg); }
+            to { transform: rotateY(360deg); }
+        }
+        .market-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        .ticker-horizontal {
+            animation: scroll-horizontal 30s linear infinite;
+        }
+        @keyframes scroll-horizontal {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        .exchange-card {
+            transition: all 0.3s ease;
+        }
+        .exchange-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(14, 165, 233, 0.2);
+        }
+        .timezone-line {
+            background: linear-gradient(90deg, transparent, #38bdf8, transparent);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased">
+
+    <!-- Live Global Ticker -->
+    <div class="fixed top-0 w-full z-50 bg-deep-900 border-b border-ocean-800/30 overflow-hidden">
+        <div class="flex items-center">
+            <div class="flex-shrink-0 px-4 bg-ocean-600 text-white text-xs font-bold py-2 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                GLOBAL MARKETS
+            </div>
+            <div class="flex-1 overflow-hidden py-2">
+                <div class="ticker-horizontal flex items-center whitespace-nowrap" id="globalTicker">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-8 w-full z-40 px-6 py-4 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-ocean-400 to-ocean-600 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-serif text-xl font-bold text-white tracking-wide">BLUICE OCEAN</h1>
+                    <p class="text-xs text-ocean-300 tracking-widest uppercase">Global Markets</p>
+                </div>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#exchanges" class="text-sm text-gray-300 hover:text-ocean-300 transition-colors">Exchanges</a>
+                <a href="#access" class="text-sm text-gray-300 hover:text-ocean-300 transition-colors">Market Access</a>
+                <a href="#currencies" class="text-sm text-gray-300 hover:text-ocean-300 transition-colors">Currencies</a>
+                <a href="#hours" class="text-sm text-gray-300 hover:text-ocean-300 transition-colors">Trading Hours</a>
+                <button class="px-6 py-2 bg-ocean-600 hover:bg-ocean-500 text-white text-sm font-medium rounded-full transition-all">
+                <a href="./globalopen.html">Trade Global</a>       
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center pt-24 overflow-hidden">
+        <div class="absolute inset-0">
+            <div class="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_20%_50%,rgba(56,189,248,0.15)_0%,transparent_50%)]"></div>
+            <div class="absolute bottom-0 right-0 w-full h-full bg-[radial-gradient(circle_at_80%_50%,rgba(124,58,237,0.15)_0%,transparent_50%)]"></div>
+        </div>
+
+        <div class="relative max-w-7xl mx-auto px-6 py-20 grid lg:grid-cols-2 gap-12 items-center">
+            <div class="space-y-8 reveal">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-ocean-900/50 border border-ocean-700/30 text-ocean-300 text-sm">
+                    <span class="w-2 h-2 rounded-full bg-market-nasdaq animate-pulse"></span>
+                    35+ Global Markets Connected
+                </div>
+                
+                <h1 class="font-serif text-5xl md:text-7xl font-bold leading-tight">
+                    Trade the <br>
+                    <span class="text-gradient">World's Markets</span>
+                </h1>
+                
+                <p class="text-lg text-gray-400 max-w-xl leading-relaxed">
+                    Access 35,000+ securities across 50+ countries from a single unified platform. Trade stocks, ETFs, options, and futures on major exchanges worldwide with institutional-grade execution.
+                </p>
+
+                <div class="flex flex-wrap gap-4">
+                    <button class="px-8 py-4 bg-ocean-600 hover:bg-ocean-500 text-white font-medium rounded-full transition-all hover:shadow-lg hover:shadow-ocean-500/30">
+                    <a href="./globalopen.html">Open Global Account</a>     
+                    </button>
+                    <button class="px-8 py-4 border border-ocean-600/50 hover:border-ocean-400 text-ocean-300 hover:text-white font-medium rounded-full transition-all">
+                        View Market Map
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-6 pt-8 border-t border-gray-800">
+                    <div>
+                        <div class="text-3xl font-bold text-white counter-value" data-target="35">0</div>
+                        <div class="text-sm text-gray-500">Countries</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold text-ocean-400 counter-value" data-target="50000">0</div>
+                        <div class="text-sm text-gray-500">Securities</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold text-market-nasdaq counter-value" data-target="24">0</div>
+                        <div class="text-sm text-gray-500">Hour Trading</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3D Globe Visualization -->
+            <div class="relative h-[500px] flex items-center justify-center reveal">
+                <div class="glass-panel rounded-2xl p-8 w-full h-full relative overflow-hidden">
+                    <h3 class="text-sm font-semibold text-gray-400 mb-4 uppercase tracking-wider text-center">Live Market Status</h3>
+                    
+                    <!-- SVG World Map with Market Indicators -->
+                    <svg class="w-full h-full" viewBox="0 0 800 400" fill="none">
+                        <!-- World Map Silhouette -->
+                        <path d="M150,200 Q200,150 250,180 T350,160 T450,140 T550,170 T650,150 T750,180" 
+                              stroke="#1e3a5f" stroke-width="1" fill="none" opacity="0.3"/>
+                        
+                        <!-- North America - NYSE/NASDAQ -->
+                        <g class="market-pulse">
+                            <circle cx="180" cy="140" r="8" fill="#1d4ed8" class="market-pulse"/>
+                            <text x="180" y="165" text-anchor="middle" fill="#1d4ed8" font-size="10" font-weight="bold">NYSE</text>
+                            <text x="180" y="175" text-anchor="middle" fill="#60a5fa" font-size="8">OPEN</text>
+                        </g>
+                        
+                        <!-- South America - B3 -->
+                        <g>
+                            <circle cx="220" cy="280" r="6" fill="#10b981"/>
+                            <text x="220" y="295" text-anchor="middle" fill="#10b981" font-size="9">B3</text>
+                        </g>
+                        
+                        <!-- Europe - LSE -->
+                        <g class="market-pulse" style="animation-delay: 0.5s">
+                            <circle cx="380" cy="120" r="8" fill="#7c3aed"/>
+                            <text x="380" y="145" text-anchor="middle" fill="#7c3aed" font-size="10" font-weight="bold">LSE</text>
+                            <text x="380" y="155" text-anchor="middle" fill="#a78bfa" font-size="8">OPEN</text>
+                        </g>
+                        
+                        <!-- Europe - Euronext -->
+                        <g>
+                            <circle cx="400" cy="130" r="6" fill="#8b5cf6"/>
+                            <text x="400" y="115" text-anchor="middle" fill="#8b5cf6" font-size="9">EUR</text>
+                        </g>
+                        
+                        <!-- Africa - JSE -->
+                        <g>
+                            <circle cx="420" cy="260" r="6" fill="#f59e0b"/>
+                            <text x="420" y="275" text-anchor="middle" fill="#f59e0b" font-size="9">JSE</text>
+                        </g>
+                        
+                        <!-- Middle East - DFM -->
+                        <g>
+                            <circle cx="480" cy="160" r="6" fill="#ef4444"/>
+                            <text x="480" y="175" text-anchor="middle" fill="#ef4444" font-size="9">DFM</text>
+                        </g>
+                        
+                        <!-- Asia - NSE India -->
+                        <g class="market-pulse" style="animation-delay: 1s">
+                            <circle cx="580" cy="180" r="8" fill="#10b981"/>
+                            <text x="580" y="205" text-anchor="middle" fill="#10b981" font-size="10" font-weight="bold">NSE</text>
+                            <text x="580" y="215" text-anchor="middle" fill="#6ee7b7" font-size="8">OPEN</text>
+                        </g>
+                        
+                        <!-- Asia - TSE Tokyo -->
+                        <g>
+                            <circle cx="720" cy="140" r="8" fill="#dc2626"/>
+                            <text x="720" y="165" text-anchor="middle" fill="#dc2626" font-size="10" font-weight="bold">TSE</text>
+                            <text x="720" y="175" text-anchor="middle" fill="#fca5a5" font-size="8">CLOSED</text>
+                        </g>
+                        
+                        <!-- Asia - HKEX -->
+                        <g class="market-pulse" style="animation-delay: 1.5s">
+                            <circle cx="680" cy="170" r="8" fill="#f59e0b"/>
+                            <text x="680" y="195" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="bold">HKEX</text>
+                            <text x="680" y="205" text-anchor="middle" fill="#fcd34d" font-size="8">OPEN</text>
+                        </g>
+                        
+                        <!-- Australia - ASX -->
+                        <g>
+                            <circle cx="750" cy="300" r="6" fill="#06b6d4"/>
+                            <text x="750" y="315" text-anchor="middle" fill="#06b6d4" font-size="9">ASX</text>
+                        </g>
+                        
+                        <!-- Connection Lines -->
+                        <line x1="180" y1="140" x2="380" y2="120" stroke="#1d4ed8" stroke-width="1" opacity="0.3" stroke-dasharray="5,5">
+                            <animate attributeName="stroke-dashoffset" from="0" to="20" dur="2s" repeatCount="indefinite"/>
+                        </line>
+                        <line x1="380" y1="120" x2="580" y2="180" stroke="#7c3aed" stroke-width="1" opacity="0.3" stroke-dasharray="5,5">
+                            <animate attributeName="stroke-dashoffset" from="0" to="20" dur="2s" repeatCount="indefinite" begin="0.5s"/>
+                        </line>
+                        <line x1="580" y1="180" x2="720" y2="140" stroke="#10b981" stroke-width="1" opacity="0.3" stroke-dasharray="5,5">
+                            <animate attributeName="stroke-dashoffset" from="0" to="20" dur="2s" repeatCount="indefinite" begin="1s"/>
+                        </line>
+                    </svg>
+
+                    <!-- Market Stats Overlay -->
+                    <div class="absolute bottom-4 left-4 right-4 grid grid-cols-3 gap-2">
+                        <div class="glass-panel rounded-lg p-2 text-center">
+                            <div class="text-xs text-gray-400">Americas</div>
+                            <div class="text-sm font-bold text-market-nyse">$45.2T</div>
+                        </div>
+                        <div class="glass-panel rounded-lg p-2 text-center">
+                            <div class="text-xs text-gray-400">EMEA</div>
+                            <div class="text-sm font-bold text-market-lse">$28.7T</div>
+                        </div>
+                        <div class="glass-panel rounded-lg p-2 text-center">
+                            <div class="text-xs text-gray-400">APAC</div>
+                            <div class="text-sm font-bold text-market-hsi">$32.4T</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Major Exchanges -->
+    <section id="exchanges" class="py-24 bg-deep-800/30">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 reveal">
+                <h2 class="font-serif text-4xl md:text-5xl font-bold mb-4">Global Exchange Access</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Direct market access to the world's leading stock exchanges</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- NYSE -->
+                <div class="exchange-card glass-panel rounded-2xl p-6 reveal">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-xl bg-market-nyse/20 flex items-center justify-center">
+                                <span class="text-market-nyse font-bold text-lg">N</span>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-white">NYSE</h3>
+                                <p class="text-xs text-gray-400">New York</p>
+                            </div>
+                        </div>
+                        <span class="px-2 py-1 rounded-full bg-green-500/20 text-green-400 text-xs">Open</span>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Market Cap</span>
+                            <span class="text-white font-mono">$28.5T</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Listed Companies</span>
+                            <span class="text-white font-mono">2,400+</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Daily Volume</span>
+                            <span class="text-white font-mono">$150B</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-800">
+                        <div class="text-xs text-gray-500 mb-2">Top Sectors: Financials, Energy, Industrial</div>
+                        <button class="w-full py-2 rounded-lg bg-market-nyse/20 text-market-nyse hover:bg-market-nyse/30 transition-all text-sm font-medium">
+                            Trade NYSE
+                        </button>
+                    </div>
+                </div>
+
+                <!-- NASDAQ -->
+                <div class="exchange-card glass-panel rounded-2xl p-6 reveal" style="transition-delay: 0.1s">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-xl bg-market-nasdaq/20 flex items-center justify-center">
+                                <span class="text-market-nasdaq font-bold text-lg">Q</span>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-white">NASDAQ</h3>
+                                <p class="text-xs text-gray-400">New York</p>
+                            </div>
+                        </div>
+                        <span class="px-2 py-1 rounded-full bg-green-500/20 text-green-400 text-xs">Open</span>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Market Cap</span>
+                            <span class="text-white font-mono">$24.2T</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Listed Companies</span>
+                            <span class="text-white font-mono">3,700+</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Daily Volume</span>
+                            <span class="text-white font-mono">$200B</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-800">
+                        <div class="text-xs text-gray-500 mb-2">Top Sectors: Technology, Biotech, Growth</div>
+                        <button class="w-full py-2 rounded-lg bg-market-nasdaq/20 text-market-nasdaq hover:bg-market-nasdaq/30 transition-all text-sm font-medium">
+                            Trade NASDAQ
+                        </button>
+                    </div>
+                </div>
+
+                <!-- LSE -->
+                <div class="exchange-card glass-panel rounded-2xl p-6 reveal" style="transition-delay: 0.2s">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-xl bg-market-lse/20 flex items-center justify-center">
+                                <span class="text-market-lse font-bold text-lg">L</span>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-white">LSE</h3>
+                                <p class="text-xs text-gray-400">London</p>
+                            </div>
+                        </div>
+                        <span class="px-2 py-1 rounded-full bg-green-500/20 text-green-400 text-xs">Open</span>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Market Cap</span>
+                            <span class="text-white font-mono">$8.2T</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Listed Companies</span>
+                            <span class="text-white font-mono">2,000+</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Daily Volume</span>
+                            <span class="text-white font-mono">£8B</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-800">
+                        <div class="text-xs text-gray-500 mb-2">Top Sectors: Mining, Financials, Energy</div>
+                        <button class="w-full py-2 rounded-lg bg-market-lse/20 text-market-lse hover:bg-market-lse/30 transition-all text-sm font-medium">
+                            Trade LSE
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TSE -->
+                <div class="exchange-card glass-panel rounded-2xl p-6 reveal">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-xl bg-market-tse/20 flex items-center justify-center">
+                                <span class="text-market-tse font-bold text-lg">T</span>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-white">TSE</h3>
+                                <p class="text-xs text-gray-400">Tokyo</p>
+                            </div>
+                        </div>
+                        <span class="px-2 py-1 rounded-full bg-red-500/20 text-red-400 text-xs">Closed</span>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Market Cap</span>
+                            <span class="text-white font-mono">$6.8T</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Listed Companies</span>
+                            <span class="text-white font-mono">3,700+</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Daily Volume</span>
+                            <span class="text-white font-mono">¥4T</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-800">
+                        <div class="text-xs text-gray-500 mb-2">Top Sectors: Automotive, Electronics, Finance</div>
+                        <button class="w-full py-2 rounded-lg bg-market-tse/20 text-market-tse hover:bg-market-tse/30 transition-all text-sm font-medium">
+                            Trade TSE
+                        </button>
+                    </div>
+                </div>
+
+                <!-- HKEX -->
+                <div class="exchange-card glass-panel rounded-2xl p-6 reveal" style="transition-delay: 0.1s">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-xl bg-market-hsi/20 flex items-center justify-center">
+                                <span class="text-market-hsi font-bold text-lg">H</span>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-white">HKEX</h3>
+                                <p class="text-xs text-gray-400">Hong Kong</p>
+                            </div>
+                        </div>
+                        <span class="px-2 py-1 rounded-full bg-green-500/20 text-green-400 text-xs">Open</span>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Market Cap</span>
+                            <span class="text-white font-mono">$4.9T</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Listed Companies</span>
+                            <span class="text-white font-mono">2,600+</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Daily Volume</span>
+                            <span class="text-white font-mono">$15B</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-800">
+                        <div class="text-xs text-gray-500 mb-2">Top Sectors: Tech, Property, Financials</div>
+                        <button class="w-full py-2 rounded-lg bg-market-hsi/20 text-market-hsi hover:bg-market-hsi/30 transition-all text-sm font-medium">
+                            Trade HKEX
+                        </button>
+                    </div>
+                </div>
+
+                <!-- NSE India -->
+                <div class="exchange-card glass-panel rounded-2xl p-6 reveal" style="transition-delay: 0.2s">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-xl bg-market-nse/20 flex items-center justify-center">
+                                <span class="text-market-nse font-bold text-lg">I</span>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-white">NSE</h3>
+                                <p class="text-xs text-gray-400">Mumbai</p>
+                            </div>
+                        </div>
+                        <span class="px-2 py-1 rounded-full bg-green-500/20 text-green-400 text-xs">Open</span>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Market Cap</span>
+                            <span class="text-white font-mono">$4.5T</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Listed Companies</span>
+                            <span class="text-white font-mono">2,100+</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Daily Volume</span>
+                            <span class="text-white font-mono">$8B</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-800">
+                        <div class="text-xs text-gray-500 mb-2">Top Sectors: IT, Banking, Energy</div>
+                        <button class="w-full py-2 rounded-lg bg-market-nse/20 text-market-nse hover:bg-market-nse/30 transition-all text-sm font-medium">
+                            Trade NSE
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-12 reveal">
+                <button class="px-8 py-3 rounded-full border border-ocean-400 text-ocean-400 hover:bg-ocean-400/10 transition-all">
+                    View All 50+ Exchanges
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Market Access Features -->
+    <section id="access" class="py-24">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div class="reveal">
+                    <h2 class="font-serif text-4xl md:text-5xl font-bold mb-6">
+                        Unified Global <br>
+                        <span class="text-gradient">Trading Platform</span>
+                    </h2>
+                    <p class="text-gray-400 mb-8 leading-relaxed">
+                        Access multiple markets from a single account. Our unified platform provides seamless execution, real-time data, and portfolio management across all major global exchanges.
+                    </p>
+
+                    <div class="space-y-6">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-ocean-400/20 flex items-center justify-center flex-shrink-0">
+                                <svg class="w-6 h-6 text-ocean-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="text-white font-semibold mb-1">Direct Market Access (DMA)</h4>
+                                <p class="text-sm text-gray-400">Sub-millisecond execution with no intermediaries. Route orders directly to exchange order books.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-ocean-400/20 flex items-center justify-center flex-shrink-0">
+                                <svg class="w-6 h-6 text-ocean-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="text-white font-semibold mb-1">Multi-Currency Accounts</h4>
+                                <p class="text-sm text-gray-400">Hold and trade in 25+ currencies with competitive FX rates. Automatic currency conversion available.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-ocean-400/20 flex items-center justify-center flex-shrink-0">
+                                <svg class="w-6 h-6 text-ocean-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="text-white font-semibold mb-1">Cross-Border Arbitrage</h4>
+                                <p class="text-sm text-gray-400">Identify and execute arbitrage opportunities between ADRs and underlying foreign securities.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-ocean-400/20 flex items-center justify-center flex-shrink-0">
+                                <svg class="w-6 h-6 text-ocean-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="text-white font-semibold mb-1">Global Portfolio View</h4>
+                                <p class="text-sm text-gray-400">Consolidated reporting across all markets with real-time P&L, exposure analysis, and risk metrics.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-8 reveal">
+                    <h3 class="text-xl font-bold text-white mb-6">Available Instruments</h3>
+                    
+                    <div class="space-y-4">
+                        <div class="p-4 rounded-xl bg-deep-900/50 border border-gray-800 flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-lg bg-market-nyse/20 flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-market-nyse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="text-white font-medium">Stocks & Shares</div>
+                                    <div class="text-xs text-gray-500">35,000+ globally</div>
+                                </div>
+                            </div>
+                            <span class="text-success text-sm">Available</span>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-deep-900/50 border border-gray-800 flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-lg bg-market-nasdaq/20 flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-market-nasdaq" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="text-white font-medium">ETFs</div>
+                                    <div class="text-xs text-gray-500">8,000+ globally</div>
+                                </div>
+                            </div>
+                            <span class="text-success text-sm">Available</span>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-deep-900/50 border border-gray-800 flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-lg bg-market-lse/20 flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-market-lse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="text-white font-medium">Options</div>
+                                    <div class="text-xs text-gray-500">US, Europe, Asia</div>
+                                </div>
+                            </div>
+                            <span class="text-success text-sm">Available</span>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-deep-900/50 border border-gray-800 flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-lg bg-market-hsi/20 flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-market-hsi" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="text-white font-medium">Futures</div>
+                                    <div class="text-xs text-gray-500">Indices, Commodities</div>
+                                </div>
+                            </div>
+                            <span class="text-success text-sm">Available</span>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-deep-900/50 border border-gray-800 flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-lg bg-market-nse/20 flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-market-nse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="text-white font-medium">Forex</div>
+                                    <div class="text-xs text-gray-500">25+ currency pairs</div>
+                                </div>
+                            </div>
+                            <span class="text-success text-sm">Available</span>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-deep-900/50 border border-gray-800 flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-lg bg-market-tse/20 flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-market-tse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="text-white font-medium">REITs</div>
+                                    <div class="text-xs text-gray-500">Global property</div>
+                                </div>
+                            </div>
+                            <span class="text-success text-sm">Available</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Currency Exchange -->
+    <section id="currencies" class="py-24 bg-deep-800/30">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-12 reveal">
+                <h2 class="font-serif text-4xl md:text-5xl font-bold mb-4">Multi-Currency Trading</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Trade in your preferred currency with competitive FX rates</p>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-8 reveal">
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="text-center p-4 rounded-xl bg-deep-900/50">
+                        <div class="text-3xl mb-2">🇺🇸</div>
+                        <div class="font-bold text-white">USD</div>
+                        <div class="text-sm text-gray-400">US Dollar</div>
+                        <div class="text-xs text-ocean-400 mt-1">Base Currency</div>
+                    </div>
+                    <div class="text-center p-4 rounded-xl bg-deep-900/50">
+                        <div class="text-3xl mb-2">🇪🇺</div>
+                        <div class="font-bold text-white">EUR</div>
+                        <div class="text-sm text-gray-400">Euro</div>
+                        <div class="text-xs text-success mt-1">+0.2% vs USD</div>
+                    </div>
+                    <div class="text-center p-4 rounded-xl bg-deep-900/50">
+                        <div class="text-3xl mb-2">🇬🇧</div>
+                        <div class="font-bold text-white">GBP</div>
+                        <div class="text-sm text-gray-400">British Pound</div>
+                        <div class="text-xs text-success mt-1">+0.5% vs USD</div>
+                    </div>
+                    <div class="text-center p-4 rounded-xl bg-deep-900/50">
+                        <div class="text-3xl mb-2">🇯🇵</div>
+                        <div class="font-bold text-white">JPY</div>
+                        <div class="text-sm text-gray-400">Japanese Yen</div>
+                        <div class="text-xs text-red-400 mt-1">-0.3% vs USD</div>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="text-center p-4 rounded-xl bg-deep-900/50">
+                        <div class="text-3xl mb-2">🇨🇭</div>
+                        <div class="font-bold text-white">CHF</div>
+                        <div class="text-sm text-gray-400">Swiss Franc</div>
+                    </div>
+                    <div class="text-center p-4 rounded-xl bg-deep-900/50">
+                        <div class="text-3xl mb-2">🇨🇦</div>
+                        <div class="font-bold text-white">CAD</div>
+                        <div class="text-sm text-gray-400">Canadian Dollar</div>
+                    </div>
+                    <div class="text-center p-4 rounded-xl bg-deep-900/50">
+                        <div class="text-3xl mb-2">🇦🇺</div>
+                        <div class="font-bold text-white">AUD</div>
+                        <div class="text-sm text-gray-400">Australian Dollar</div>
+                    </div>
+                    <div class="text-center p-4 rounded-xl bg-deep-900/50">
+                        <div class="text-3xl mb-2">🇭🇰</div>
+                        <div class="font-bold text-white">HKD</div>
+                        <div class="text-sm text-gray-400">Hong Kong Dollar</div>
+                    </div>
+                </div>
+
+                <div class="mt-8 p-4 rounded-xl bg-ocean-900/30 border border-ocean-700/30">
+                    <div class="flex items-start gap-3">
+                        <svg class="w-5 h-5 text-ocean-400 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <div class="text-sm text-gray-300">
+                            <span class="text-ocean-400 font-semibold">FX Fee:</span> Only 0.15% spread on currency conversion vs industry average of 0.50%. Hold up to 25 currencies in your account simultaneously.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trading Hours -->
+    <section id="hours" class="py-24">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-12 reveal">
+                <h2 class="font-serif text-4xl md:text-5xl font-bold mb-4">24-Hour Market Coverage</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Trade around the clock as markets open across time zones</p>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-8 reveal">
+                <!-- Timezone Visualizer -->
+                <div class="relative mb-8">
+                    <div class="flex justify-between items-center mb-4 text-sm text-gray-400">
+                        <span>UTC-5 (New York)</span>
+                        <span>UTC+0 (London)</span>
+                        <span>UTC+8 (Hong Kong)</span>
+                        <span>UTC+9 (Tokyo)</span>
+                    </div>
+                    <div class="h-2 bg-deep-800 rounded-full overflow-hidden flex">
+                        <div class="flex-1 bg-market-nyse/50 relative">
+                            <div class="absolute inset-0 bg-market-nyse market-pulse" style="clip-path: polygon(0 0, 100% 0, 90% 100%, 0% 100%)"></div>
+                            <div class="absolute top-4 left-1/2 transform -translate-x-1/2 text-xs text-market-nyse whitespace-nowrap">9:30-16:00</div>
+                        </div>
+                        <div class="flex-1 bg-market-lse/50 relative">
+                            <div class="absolute inset-0 bg-market-lse market-pulse" style="animation-delay: 0.5s; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0% 100%)"></div>
+                            <div class="absolute top-4 left-1/2 transform -translate-x-1/2 text-xs text-market-lse whitespace-nowrap">8:00-16:30</div>
+                        </div>
+                        <div class="flex-1 bg-market-hsi/50 relative">
+                            <div class="absolute inset-0 bg-market-hsi market-pulse" style="animation-delay: 1s; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0% 100%)"></div>
+                            <div class="absolute top-4 left-1/2 transform -translate-x-1/2 text-xs text-market-hsi whitespace-nowrap">9:30-16:00</div>
+                        </div>
+                        <div class="flex-1 bg-market-tse/50 relative">
+                            <div class="absolute inset-0 bg-market-tse market-pulse" style="animation-delay: 1.5s; clip-path: polygon(10% 0, 100% 0, 100% 100%, 0% 100%)"></div>
+                            <div class="absolute top-4 left-1/2 transform -translate-x-1/2 text-xs text-market-tse whitespace-nowrap">9:00-15:00</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Market Schedule Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-deep-900/50 text-gray-400">
+                            <tr>
+                                <th class="px-4 py-3 rounded-l-lg">Exchange</th>
+                                <th class="px-4 py-3">Local Hours</th>
+                                <th class="px-4 py-3">UTC</th>
+                                <th class="px-4 py-3">Status</th>
+                                <th class="px-4 py-3 rounded-r-lg">Next Open</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-800">
+                            <tr class="hover:bg-deep-800/30 transition-colors">
+                                <td class="px-4 py-4 font-medium text-white">NYSE / NASDAQ</td>
+                                <td class="px-4 py-4 text-gray-400">09:30 - 16:00 EST</td>
+                                <td class="px-4 py-4 text-gray-400">14:30 - 21:00</td>
+                                <td class="px-4 py-4"><span class="px-2 py-1 rounded-full bg-green-500/20 text-green-400 text-xs">Open</span></td>
+                                <td class="px-4 py-4 text-gray-500">-</td>
+                            </tr>
+                            <tr class="hover:bg-deep-800/30 transition-colors">
+                                <td class="px-4 py-4 font-medium text-white">LSE</td>
+                                <td class="px-4 py-4 text-gray-400">08:00 - 16:30 GMT</td>
+                                <td class="px-4 py-4 text-gray-400">08:00 - 16:30</td>
+                                <td class="px-4 py-4"><span class="px-2 py-1 rounded-full bg-green-500/20 text-green-400 text-xs">Open</span></td>
+                                <td class="px-4 py-4 text-gray-500">-</td>
+                            </tr>
+                            <tr class="hover:bg-deep-800/30 transition-colors">
+                                <td class="px-4 py-4 font-medium text-white">TSE (Tokyo)</td>
+                                <td class="px-4 py-4 text-gray-400">09:00 - 15:00 JST</td>
+                                <td class="px-4 py-4 text-gray-400">00:00 - 06:00</td>
+                                <td class="px-4 py-4"><span class="px-2 py-1 rounded-full bg-red-500/20 text-red-400 text-xs">Closed</span></td>
+                                <td class="px-4 py-4 text-ocean-400">8 hours</td>
+                            </tr>
+                            <tr class="hover:bg-deep-800/30 transition-colors">
+                                <td class="px-4 py-4 font-medium text-white">HKEX</td>
+                                <td class="px-4 py-4 text-gray-400">09:30 - 16:00 HKT</td>
+                                <td class="px-4 py-4 text-gray-400">01:30 - 08:00</td>
+                                <td class="px-4 py-4"><span class="px-2 py-1 rounded-full bg-green-500/20 text-green-400 text-xs">Open</span></td>
+                                <td class="px-4 py-4 text-gray-500">-</td>
+                            </tr>
+                            <tr class="hover:bg-deep-800/30 transition-colors">
+                                <td class="px-4 py-4 font-medium text-white">ASX (Sydney)</td>
+                                <td class="px-4 py-4 text-gray-400">10:00 - 16:00 AEDT</td>
+                                <td class="px-4 py-4 text-gray-400">23:00 - 05:00</td>
+                                <td class="px-4 py-4"><span class="px-2 py-1 rounded-full bg-yellow-500/20 text-yellow-400 text-xs">Pre-market</span></td>
+                                <td class="px-4 py-4 text-ocean-400">2 hours</td>
+                            </tr>
+                            <tr class="hover:bg-deep-800/30 transition-colors">
+                                <td class="px-4 py-4 font-medium text-white">NSE (India)</td>
+                                <td class="px-4 py-4 text-gray-400">09:15 - 15:30 IST</td>
+                                <td class="px-4 py-4 text-gray-400">03:45 - 10:00</td>
+                                <td class="px-4 py-4"><span class="px-2 py-1 rounded-full bg-green-500/20 text-green-400 text-xs">Open</span></td>
+                                <td class="px-4 py-4 text-gray-500">-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-6 grid md:grid-cols-3 gap-4">
+                    <div class="p-4 rounded-xl bg-deep-900/50 text-center">
+                        <div class="text-2xl font-bold text-white">21.5</div>
+                        <div class="text-xs text-gray-400">Hours of overlapping markets</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-deep-900/50 text-center">
+                        <div class="text-2xl font-bold text-ocean-400">3</div>
+                        <div class="text-xs text-gray-400">Major trading sessions</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-deep-900/50 text-center">
+                        <div class="text-2xl font-bold text-success">24/7</div>
+                        <div class="text-xs text-gray-400">Support & order management</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Regional Performance -->
+    <section class="py-24 bg-deep-800/30">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-12 reveal">
+                <h2 class="font-serif text-4xl font-bold mb-4">Regional Market Performance</h2>
+                <p class="text-gray-400">YTD returns by geographic region</p>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-8 reveal">
+                <div class="h-96">
+                    <canvas id="regionalChart"></canvas>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+                    <div class="text-center p-3 rounded-lg bg-deep-900/50">
+                        <div class="text-sm text-gray-400">North America</div>
+                        <div class="text-xl font-bold text-market-nyse">+18.4%</div>
+                    </div>
+                    <div class="text-center p-3 rounded-lg bg-deep-900/50">
+                        <div class="text-sm text-gray-400">Europe</div>
+                        <div class="text-xl font-bold text-market-lse">+12.8%</div>
+                    </div>
+                    <div class="text-center p-3 rounded-lg bg-deep-900/50">
+                        <div class="text-sm text-gray-400">Asia-Pacific</div>
+                        <div class="text-xl font-bold text-market-hsi">+8.6%</div>
+                    </div>
+                    <div class="text-center p-3 rounded-lg bg-deep-900/50">
+                        <div class="text-sm text-gray-400">Emerging Markets</div>
+                        <div class="text-xl font-bold text-market-nse">+15.2%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="py-24 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-r from-ocean-900 to-deep-900"></div>
+        <div class="relative max-w-4xl mx-auto px-6 text-center reveal">
+            <h2 class="font-serif text-4xl md:text-5xl font-bold mb-6">Access Global Markets Today</h2>
+            <p class="text-xl text-gray-300 mb-8">Open a unified account and start trading on 50+ exchanges worldwide</p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button class="px-8 py-4 bg-ocean-600 hover:bg-ocean-500 text-white font-semibold rounded-full transition-all">
+                    Open Global Account
+                </button>
+                <button class="px-8 py-4 border border-white/30 text-white font-semibold rounded-full hover:bg-white/10 transition-all">
+                    Compare Markets
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Global Ticker Data
+        const globalMarkets = [
+            { region: '🇺🇸 US', index: 'S&P 500', value: '5,234.12', change: '+0.8%', status: 'open' },
+            { region: '🇺🇸 US', index: 'NASDAQ', value: '16,432.80', change: '+1.2%', status: 'open' },
+            { region: '🇬🇧 UK', index: 'FTSE 100', value: '7,892.40', change: '-0.3%', status: 'open' },
+            { region: '🇩🇪 DE', index: 'DAX', value: '17,456.20', change: '+0.5%', status: 'open' },
+            { region: '🇫🇷 FR', index: 'CAC 40', value: '8,123.60', change: '+0.2%', status: 'open' },
+            { region: '🇯🇵 JP', index: 'Nikkei 225', value: '40,123.60', change: '-0.8%', status: 'closed' },
+            { region: '🇭🇰 HK', index: 'Hang Seng', value: '17,234.80', change: '+1.5%', status: 'open' },
+            { region: '🇨🇳 CN', index: 'Shanghai', value: '3,456.20', change: '+0.4%', status: 'open' },
+            { region: '🇮🇳 IN', index: 'Nifty 50', value: '22,456.80', change: '+1.1%', status: 'open' },
+            { region: '🇦🇺 AU', index: 'ASX 200', value: '7,890.40', change: '-0.2%', status: 'pre' },
+            { region: '🇧🇷 BR', index: 'Bovespa', value: '128,456', change: '+0.9%', status: 'open' },
+            { region: '🇿🇦 ZA', index: 'JSE Top 40', value: '78,234', change: '+0.6%', status: 'open' }
+        ];
+
+        function initGlobalTicker() {
+            const ticker = document.getElementById('globalTicker');
+            const content = globalMarkets.map(m => {
+                const isPositive = m.change.includes('+');
+                const color = isPositive ? 'text-green-400' : 'text-red-400';
+                const statusColor = m.status === 'open' ? 'text-green-400' : m.status === 'closed' ? 'text-red-400' : 'text-yellow-400';
+                return `
+                    <span class="inline-flex items-center gap-2 mx-4 text-sm">
+                        <span class="text-lg">${m.region}</span>
+                        <span class="font-bold text-gray-300">${m.index}</span>
+                        <span class="text-white font-mono">${m.value}</span>
+                        <span class="${color}">${m.change}</span>
+                        <span class="w-2 h-2 rounded-full ${statusColor === 'text-green-400' ? 'bg-green-400' : statusColor === 'text-red-400' ? 'bg-red-400' : 'bg-yellow-400'}"></span>
+                    </span>
+                `;
+            }).join('');
+            ticker.innerHTML = content + content;
+        }
+
+        // Regional Performance Chart
+        function initRegionalChart() {
+            const ctx = document.getElementById('regionalChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['North America', 'Europe', 'Asia-Pacific', 'Emerging Markets', 'Middle East', 'Latin America'],
+                    datasets: [{
+                        label: 'YTD Return %',
+                        data: [18.4, 12.8, 8.6, 15.2, 9.3, 11.7],
+                        backgroundColor: [
+                            '#1d4ed8', '#7c3aed', '#f59e0b', '#10b981', '#ef4444', '#06b6d4'
+                        ],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#94a3b8' }
+                        },
+                        y: {
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { 
+                                color: '#64748b',
+                                callback: value => value + '%'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Counter Animation
+        function animateCounters() {
+            const counters = document.querySelectorAll('.counter-value');
+            counters.forEach(counter => {
+                const target = parseInt(counter.getAttribute('data-target'));
+                const duration = 2000;
+                const step = target / (duration / 16);
+                let current = 0;
+
+                const timer = setInterval(() => {
+                    current += step;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(timer);
+                    }
+                    counter.textContent = Math.floor(current).toLocaleString();
+                }, 16);
+            });
+        }
+
+        // Scroll Reveal
+        function initScrollReveal() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        if (entry.target.querySelector('.counter-value')) {
+                            animateCounters();
+                        }
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        }
+
+        // Navigation Scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('bg-deep-900/95', 'backdrop-blur-xl', 'border-b', 'border-ocean-800/30');
+            } else {
+                nav.classList.remove('bg-deep-900/95', 'backdrop-blur-xl', 'border-b', 'border-ocean-800/30');
+            }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initGlobalTicker();
+            initRegionalChart();
+            initScrollReveal();
+        });
+    </script>
+</body>
+</html>

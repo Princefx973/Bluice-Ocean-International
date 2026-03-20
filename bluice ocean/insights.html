@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bluice Ocean International | Investment Insights & Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        ocean: {
+                            50: '#f0f9ff', 100: '#e0f2fe', 200: '#bae6fd', 300: '#7dd3fc',
+                            400: '#38bdf8', 500: '#0ea5e9', 600: '#0284c7', 700: '#0369a1',
+                            800: '#075985', 900: '#0c4a6e', 950: '#082f49',
+                        },
+                        insight: {
+                            bullish: '#10b981',
+                            bearish: '#ef4444',
+                            neutral: '#f59e0b',
+                            macro: '#8b5cf6',
+                            tech: '#06b6d4'
+                        },
+                        deep: { 900: '#0a1628', 800: '#0f1d32', 700: '#162544', 600: '#1e3a5f' }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { background-color: #0a1628; color: #e2e8f0; overflow-x: hidden; }
+        .glass-panel {
+            background: rgba(15, 29, 50, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.15);
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 50%, #0ea5e9 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .insight-card { transition: all 0.4s ease; }
+        .insight-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+        .sentiment-bar { transition: width 1s ease-out; }
+        .typing-cursor::after {
+            content: '|';
+            animation: blink 1s infinite;
+        }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+        .pulse-signal { animation: pulse-signal 2s infinite; }
+        @keyframes pulse-signal {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.4); }
+            50% { box-shadow: 0 0 0 15px rgba(56, 189, 248, 0); }
+        }
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        .ticker-vertical { animation: scroll-vertical 20s linear infinite; }
+        @keyframes scroll-vertical {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-50%); }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased">
+
+    <!-- Live Insights Ticker -->
+    <div class="fixed top-0 w-full z-50 bg-deep-900 border-b border-ocean-800/30">
+        <div class="flex items-center">
+            <div class="flex-shrink-0 px-4 bg-ocean-600 text-white text-xs font-bold py-2 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                LIVE INSIGHTS
+            </div>
+            <div class="flex-1 overflow-hidden py-2">
+                <div class="flex items-center whitespace-nowrap animate-[scroll_30s_linear_infinite]" id="insightsTicker">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-10 w-full z-40 px-6 py-4 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-ocean-400 to-ocean-600 flex items-center justify-center pulse-signal">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-serif text-xl font-bold text-white tracking-wide">BLUICE OCEAN</h1>
+                    <p class="text-xs text-ocean-300 tracking-widest uppercase">Investment Intelligence</p>
+                </div>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#macro" class="text-sm text-gray-300 hover:text-ocean-300 transition-colors">Macro View</a>
+                <a href="#sector" class="text-sm text-gray-300 hover:text-ocean-300 transition-colors">Sector Analysis</a>
+                <a href="#signals" class="text-sm text-gray-300 hover:text-ocean-300 transition-colors">Trading Signals</a>
+                <a href="#research" class="text-sm text-gray-300 hover:text-ocean-300 transition-colors">Research</a>
+                <a href="#ai" class="text-sm text-gray-300 hover:text-ocean-300 transition-colors">AI Predictions</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center pt-24 overflow-hidden">
+        <div class="absolute inset-0">
+            <div class="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_30%_20%,rgba(56,189,248,0.15)_0%,transparent_50%)]"></div>
+            <div class="absolute bottom-0 right-0 w-full h-full bg-[radial-gradient(circle_at_70%_80%,rgba(139,92,246,0.15)_0%,transparent_50%)]"></div>
+        </div>
+
+        <div class="relative max-w-7xl mx-auto px-6 py-20 grid lg:grid-cols-2 gap-12 items-center">
+            <div class="space-y-8 reveal">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-ocean-900/50 border border-ocean-700/30 text-ocean-300 text-sm">
+                    <span class="w-2 h-2 rounded-full bg-insight-bullish animate-pulse"></span>
+                    Market Intelligence Active
+                </div>
+                
+                <h1 class="font-serif text-5xl md:text-7xl font-bold leading-tight">
+                    Investment <br>
+                    <span class="text-gradient typing-cursor" id="typingText">Insights</span>
+                </h1>
+                
+                <p class="text-lg text-gray-400 max-w-xl leading-relaxed">
+                    Real-time market intelligence powered by quantitative analysis, alternative data, and machine learning. Actionable insights for institutional and sophisticated investors.
+                </p>
+
+                <div class="flex flex-wrap gap-4">
+                    <button class="px-8 py-4 bg-ocean-600 hover:bg-ocean-500 text-white font-medium rounded-full transition-all hover:shadow-lg hover:shadow-ocean-500/30">
+                        Access Research Portal
+                    </button>
+                    <button class="px-8 py-4 border border-ocean-600/50 hover:border-ocean-400 text-ocean-300 hover:text-white font-medium rounded-full transition-all">
+                        Download Reports
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-6 pt-8 border-t border-gray-800">
+                    <div>
+                        <div class="text-3xl font-bold text-ocean-400 counter-value" data-target="847">0</div>
+                        <div class="text-sm text-gray-500">Daily Signals</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold text-insight-bullish counter-value" data-target="92">0</div>
+                        <div class="text-sm text-gray-500">% Accuracy</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold text-white counter-value" data-target="24">0</div>
+                        <div class="text-sm text-gray-500">Hour Coverage</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Insights Dashboard -->
+            <div class="relative h-[600px] glass-panel rounded-2xl p-6 reveal">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-lg font-bold text-white">Live Market Signals</h3>
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-insight-bullish animate-pulse"></span>
+                        <span class="text-xs text-insight-bullish">Live</span>
+                    </div>
+                </div>
+
+                <div class="space-y-4 h-[500px] overflow-hidden relative">
+                    <div class="absolute inset-0 overflow-hidden">
+                        <div class="ticker-vertical space-y-4" id="signalsFeed">
+                            <!-- Signals populated by JS -->
+                        </div>
+                    </div>
+                    <div class="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-deep-900 to-transparent"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Macro Insights -->
+    <section id="macro" class="py-24 bg-deep-800/30">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-12 reveal">
+                <h2 class="font-serif text-4xl md:text-5xl font-bold mb-4">Macro Economic Insights</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Top-down analysis driving strategic asset allocation decisions</p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Economic Indicators -->
+                <div class="lg:col-span-2 glass-panel rounded-2xl p-8 reveal">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold text-white">Global Economic Dashboard</h3>
+                        <span class="text-xs text-gray-500">Updated: Real-time</span>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <!-- Fed Policy -->
+                        <div class="p-4 rounded-xl bg-deep-900/50 border border-gray-800">
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="text-sm text-gray-400">Fed Policy</span>
+                                <span class="px-2 py-1 rounded-full bg-insight-bullish/20 text-insight-bullish text-xs">Dovish Pivot</span>
+                            </div>
+                            <div class="text-2xl font-bold text-white mb-2">5.25% → 4.50%</div>
+                            <div class="text-xs text-gray-500">Expected cuts: 75bps in 2026</div>
+                            <div class="mt-3 h-2 bg-deep-800 rounded-full overflow-hidden">
+                                <div class="h-full w-3/4 bg-gradient-to-r from-insight-bullish to-ocean-400 rounded-full"></div>
+                            </div>
+                        </div>
+
+                        <!-- Inflation -->
+                        <div class="p-4 rounded-xl bg-deep-900/50 border border-gray-800">
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="text-sm text-gray-400">US Inflation (CPI)</span>
+                                <span class="px-2 py-1 rounded-full bg-insight-neutral/20 text-insight-neutral text-xs">Stabilizing</span>
+                            </div>
+                            <div class="text-2xl font-bold text-white mb-2">2.8% YoY</div>
+                            <div class="text-xs text-gray-500">Core PCE: 2.4% (Target: 2%)</div>
+                            <div class="mt-3 h-2 bg-deep-800 rounded-full overflow-hidden">
+                                <div class="h-full w-[60%] bg-gradient-to-r from-insight-neutral to-yellow-400 rounded-full"></div>
+                            </div>
+                        </div>
+
+                        <!-- GDP Growth -->
+                        <div class="p-4 rounded-xl bg-deep-900/50 border border-gray-800">
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="text-sm text-gray-400">Global GDP Growth</span>
+                                <span class="px-2 py-1 rounded-full bg-insight-bullish/20 text-insight-bullish text-xs">Resilient</span>
+                            </div>
+                            <div class="text-2xl font-bold text-white mb-2">+3.2%</div>
+                            <div class="text-xs text-gray-500">US: 2.4% | EU: 1.2% | EM: 4.1%</div>
+                            <div class="mt-3 h-2 bg-deep-800 rounded-full overflow-hidden">
+                                <div class="h-full w-[70%] bg-gradient-to-r from-insight-bullish to-ocean-400 rounded-full"></div>
+                            </div>
+                        </div>
+
+                        <!-- Unemployment -->
+                        <div class="p-4 rounded-xl bg-deep-900/50 border border-gray-800">
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="text-sm text-gray-400">US Unemployment</span>
+                                <span class="px-2 py-1 rounded-full bg-insight-bullish/20 text-insight-bullish text-xs">Strong</span>
+                            </div>
+                            <div class="text-2xl font-bold text-white mb-2">3.9%</div>
+                            <div class="text-xs text-gray-500">Non-farm payrolls: +275k</div>
+                            <div class="mt-3 h-2 bg-deep-800 rounded-full overflow-hidden">
+                                <div class="h-full w-[85%] bg-gradient-to-r from-insight-bullish to-ocean-400 rounded-full"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 p-4 rounded-xl bg-insight-macro/10 border border-insight-macro/30">
+                        <div class="flex items-start gap-3">
+                            <svg class="w-5 h-5 text-insight-macro mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <div>
+                                <div class="text-insight-macro font-semibold text-sm mb-1">Macro Insight</div>
+                                <div class="text-sm text-gray-300">Soft landing scenario gaining traction. Disinflationary trends support risk assets. Recommend overweight equities vs fixed income.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sentiment Gauge -->
+                <div class="glass-panel rounded-2xl p-8 reveal">
+                    <h3 class="text-xl font-bold text-white mb-6">Market Sentiment</h3>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-gray-400">Fear & Greed Index</span>
+                                <span class="text-insight-bullish font-semibold">72 (Greed)</span>
+                            </div>
+                            <div class="h-3 bg-deep-800 rounded-full overflow-hidden relative">
+                                <div class="absolute inset-0 bg-gradient-to-r from-insight-bearish via-insight-neutral to-insight-bullish rounded-full"></div>
+                                <div class="absolute top-0 bottom-0 w-1 bg-white rounded-full shadow-lg" style="left: 72%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-gray-400">Institutional Flows</span>
+                                <span class="text-insight-bullish font-semibold">+$45B (Bullish)</span>
+                            </div>
+                            <div class="h-2 bg-deep-800 rounded-full overflow-hidden">
+                                <div class="h-full w-[85%] bg-insight-bullish rounded-full sentiment-bar"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-gray-400">Retail Sentiment</span>
+                                <span class="text-insight-neutral font-semibold">Neutral (52)</span>
+                            </div>
+                            <div class="h-2 bg-deep-800 rounded-full overflow-hidden">
+                                <div class="h-full w-[52%] bg-insight-neutral rounded-full sentiment-bar" style="transition-delay: 0.2s"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-gray-400">VIX (Volatility)</span>
+                                <span class="text-insight-bullish font-semibold">14.2 (Low)</span>
+                            </div>
+                            <div class="h-2 bg-deep-800 rounded-full overflow-hidden">
+                                <div class="h-full w-[28%] bg-insight-bullish rounded-full sentiment-bar" style="transition-delay: 0.4s"></div>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-gray-800">
+                            <div class="text-xs text-gray-500 mb-2">Smart Money Positioning</div>
+                            <div class="flex gap-2">
+                                <span class="px-3 py-1 rounded-full bg-insight-bullish/20 text-insight-bullish text-xs">Long Tech</span>
+                                <span class="px-3 py-1 rounded-full bg-insight-bearish/20 text-insight-bearish text-xs">Short Utilities</span>
+                                <span class="px-3 py-1 rounded-full bg-ocean-400/20 text-ocean-400 text-xs">Long Gold</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sector Rotation Analysis -->
+    <section id="sector" class="py-24">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-12 reveal">
+                <h2 class="font-serif text-4xl md:text-5xl font-bold mb-4">Sector Rotation Intelligence</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Dynamic sector allocation based on economic cycle positioning</p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Sector Performance -->
+                <div class="lg:col-span-2 glass-panel rounded-2xl p-8 reveal">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold text-white">Sector Momentum (YTD)</h3>
+                        <div class="flex gap-2">
+                            <button onclick="updateSectorView('ytd')" class="sector-btn px-3 py-1 rounded-lg text-xs font-medium bg-ocean-600 text-white" data-view="ytd">YTD</button>
+                            <button onclick="updateSectorView('1m')" class="sector-btn px-3 py-1 rounded-lg text-xs font-medium bg-deep-800 text-gray-400 hover:text-white" data-view="1m">1M</button>
+                            <button onclick="updateSectorView('3m')" class="sector-btn px-3 py-1 rounded-lg text-xs font-medium bg-deep-800 text-gray-400 hover:text-white" data-view="3m">3M</button>
+                        </div>
+                    </div>
+                    <div class="h-80">
+                        <canvas id="sectorChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Sector Recommendations -->
+                <div class="glass-panel rounded-2xl p-6 reveal space-y-4">
+                    <h3 class="text-lg font-bold text-white mb-4">Current Recommendations</h3>
+                    
+                    <div class="p-4 rounded-xl bg-insight-bullish/10 border border-insight-bullish/30">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-insight-bullish font-semibold">OVERWEIGHT</span>
+                            <svg class="w-5 h-5 text-insight-bullish" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+                            </svg>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span class="text-white text-sm">Technology</span>
+                                <span class="text-insight-bullish text-sm font-mono">+32.4%</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-white text-sm">Healthcare</span>
+                                <span class="text-insight-bullish text-sm font-mono">+18.7%</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-white text-sm">Communication</span>
+                                <span class="text-insight-bullish text-sm font-mono">+24.2%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-insight-neutral/10 border border-insight-neutral/30">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-insight-neutral font-semibold">MARKET WEIGHT</span>
+                            <svg class="w-5 h-5 text-insight-neutral" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14"></path>
+                            </svg>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span class="text-white text-sm">Financials</span>
+                                <span class="text-insight-neutral text-sm font-mono">+12.4%</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-white text-sm">Industrials</span>
+                                <span class="text-insight-neutral text-sm font-mono">+8.9%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-insight-bearish/10 border border-insight-bearish/30">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-insight-bearish font-semibold">UNDERWEIGHT</span>
+                            <svg class="w-5 h-5 text-insight-bearish" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                            </svg>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span class="text-white text-sm">Utilities</span>
+                                <span class="text-insight-bearish text-sm font-mono">-4.2%</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-white text-sm">Energy</span>
+                                <span class="text-insight-bearish text-sm font-mono">-2.8%</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-white text-sm">Materials</span>
+                                <span class="text-insight-bearish text-sm font-mono">-1.4%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-lg bg-deep-900/50 border border-gray-800">
+                        <div class="text-xs text-gray-500 mb-1">Rotation Signal</div>
+                        <div class="text-sm text-white">Early cycle positioning favors growth over value. Tech leadership expected to continue.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trading Signals -->
+    <section id="signals" class="py-24 bg-deep-800/30">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-12 reveal">
+                <h2 class="font-serif text-4xl md:text-5xl font-bold mb-4">Quantitative Trading Signals</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Algorithmic insights generated from technical, fundamental, and alternative data</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Signal Card 1 -->
+                <div class="insight-card glass-panel rounded-2xl p-6 reveal">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-insight-bullish/20 flex items-center justify-center">
+                                <svg class="w-5 h-5 text-insight-bullish" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="text-xs text-insight-bullish font-semibold">STRONG BUY</div>
+                                <div class="text-white font-bold">NVDA</div>
+                            </div>
+                        </div>
+                        <span class="text-xs text-gray-500">2 hrs ago</span>
+                    </div>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Signal Strength</span>
+                            <span class="text-insight-bullish font-semibold">94/100</span>
+                        </div>
+                        <div class="h-2 bg-deep-800 rounded-full overflow-hidden">
+                            <div class="h-full w-[94%] bg-insight-bullish rounded-full"></div>
+                        </div>
+                        <div class="flex justify-between text-xs text-gray-500">
+                            <span>Entry: $875.00</span>
+                            <span>Target: $950.00</span>
+                            <span>Stop: $840.00</span>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2 flex-wrap">
+                        <span class="px-2 py-1 rounded bg-ocean-900/50 text-ocean-400 text-xs">Breakout</span>
+                        <span class="px-2 py-1 rounded bg-ocean-900/50 text-ocean-400 text-xs">Volume Spike</span>
+                        <span class="px-2 py-1 rounded bg-ocean-900/50 text-ocean-400 text-xs">AI Theme</span>
+                    </div>
+                </div>
+
+                <!-- Signal Card 2 -->
+                <div class="insight-card glass-panel rounded-2xl p-6 reveal" style="transition-delay: 0.1s">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-insight-bullish/20 flex items-center justify-center">
+                                <svg class="w-5 h-5 text-insight-bullish" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="text-xs text-insight-bullish font-semibold">BUY</div>
+                                <div class="text-white font-bold">MSFT</div>
+                            </div>
+                        </div>
+                        <span class="text-xs text-gray-500">4 hrs ago</span>
+                    </div>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Signal Strength</span>
+                            <span class="text-insight-bullish font-semibold">82/100</span>
+                        </div>
+                        <div class="h-2 bg-deep-800 rounded-full overflow-hidden">
+                            <div class="h-full w-[82%] bg-insight-bullish rounded-full"></div>
+                        </div>
+                        <div class="flex justify-between text-xs text-gray-500">
+                            <span>Entry: $410.00</span>
+                            <span>Target: $445.00</span>
+                            <span>Stop: $395.00</span>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2 flex-wrap">
+                        <span class="px-2 py-1 rounded bg-ocean-900/50 text-ocean-400 text-xs">Cloud Growth</span>
+                        <span class="px-2 py-1 rounded bg-ocean-900/50 text-ocean-400 text-xs">Dividend</span>
+                    </div>
+                </div>
+
+                <!-- Signal Card 3 -->
+                <div class="insight-card glass-panel rounded-2xl p-6 reveal" style="transition-delay: 0.2s">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-insight-neutral/20 flex items-center justify-center">
+                                <svg class="w-5 h-5 text-insight-neutral" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="text-xs text-insight-neutral font-semibold">HOLD</div>
+                                <div class="text-white font-bold">AAPL</div>
+                            </div>
+                        </div>
+                        <span class="text-xs text-gray-500">6 hrs ago</span>
+                    </div>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Signal Strength</span>
+                            <span class="text-insight-neutral font-semibold">56/100</span>
+                        </div>
+                        <div class="h-2 bg-deep-800 rounded-full overflow-hidden">
+                            <div class="h-full w-[56%] bg-insight-neutral rounded-full"></div>
+                        </div>
+                        <div class="flex justify-between text-xs text-gray-500">
+                            <span>Current: $178.50</span>
+                            <span>Fair Value: $185.00</span>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2 flex-wrap">
+                        <span class="px-2 py-1 rounded bg-ocean-900/50 text-ocean-400 text-xs">Mature</span>
+                        <span class="px-2 py-1 rounded bg-ocean-900/50 text-ocean-400 text-xs">Defensive</span>
+                    </div>
+                </div>
+
+                <!-- Signal Card 4 -->
+                <div class="insight-card glass-panel rounded-2xl p-6 reveal">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-insight-bearish/20 flex items-center justify-center">
+                                <svg class="w-5 h-5 text-insight-bearish" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="text-xs text-insight-bearish font-semibold">SELL</div>
+                                <div class="text-white font-bold">XOM</div>
+                            </div>
+                        </div>
+                        <span class="text-xs text-gray-500">1 hr ago</span>
+                    </div>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Signal Strength</span>
+                            <span class="text-insight-bearish font-semibold">78/100</span>
+                        </div>
+                        <div class="h-2 bg-deep-800 rounded-full overflow-hidden">
+                            <div class="h-full w-[78%] bg-insight-bearish rounded-full"></div>
+                        </div>
+                        <div class="flex justify-between text-xs text-gray-500">
+                            <span>Current: $118.00</span>
+                            <span>Target: $105.00</span>
+                            <span>Stop: $125.00</span>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2 flex-wrap">
+                        <span class="px-2 py-1 rounded bg-ocean-900/50 text-ocean-400 text-xs">Oil Downside</span>
+                        <span class="px-2 py-1 rounded bg-ocean-900/50 text-ocean-400 text-xs">ESG Flows</span>
+                    </div>
+                </div>
+
+                <!-- Signal Card 5 -->
+                <div class="insight-card glass-panel rounded-2xl p-6 reveal" style="transition-delay: 0.1s">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-insight-bullish/20 flex items-center justify-center">
+                                <svg class="w-5 h-5 text-insight-bullish" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="text-xs text-insight-bullish font-semibold">STRONG BUY</div>
+                                <div class="text-white font-bold">JPM</div>
+                            </div>
+                        </div>
+                        <span class="text-xs text-gray-500">3 hrs ago</span>
+                    </div>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Signal Strength</span>
+                            <span class="text-insight-bullish font-semibold">88/100</span>
+                        </div>
+                        <div class="h-2 bg-deep-800 rounded-full overflow-hidden">
+                            <div class="h-full w-[88%] bg-insight-bullish rounded-full"></div>
+                        </div>
+                        <div class="flex justify-between text-xs text-gray-500">
+                            <span>Entry: $195.00</span>
+                            <span>Target: $220.00</span>
+                            <span>Stop: $185.00</span>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2 flex-wrap">
+                        <span class="px-2 py-1 rounded bg-ocean-900/50 text-ocean-400 text-xs">Rate Cuts</span>
+                        <span class="px-2 py-1 rounded bg-ocean-900/50 text-ocean-400 text-xs">NII Growth</span>
+                    </div>
+                </div>
+
+                <!-- Signal Card 6 -->
+                <div class="insight-card glass-panel rounded-2xl p-6 reveal" style="transition-delay: 0.2s">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-insight-bearish/20 flex items-center justify-center">
+                                <svg class="w-5 h-5 text-insight-bearish" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="text-xs text-insight-bearish font-semibold">SHORT</div>
+                                <div class="text-white font-bold">TLT</div>
+                            </div>
+                        </div>
+                        <span class="text-xs text-gray-500">30 min ago</span>
+                    </div>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Signal Strength</span>
+                            <span class="text-insight-bearish font-semibold">85/100</span>
+                        </div>
+                        <div class="h-2 bg-deep-800 rounded-full overflow-hidden">
+                            <div class="h-full w-[85%] bg-insight-bearish rounded-full"></div>
+                        </div>
+                        <div class="flex justify-between text-xs text-gray-500">
+                            <span>Entry: $92.00</span>
+                            <span>Target: $85.00</span>
+                            <span>Stop: $96.00</span>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2 flex-wrap">
+                        <span class="px-2 py-1 rounded bg-ocean-900/50 text-ocean-400 text-xs">Yield Rise</span>
+                        <span class="px-2 py-1 rounded bg-ocean-900/50 text-ocean-400 text-xs">Duration Risk</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Research Reports -->
+    <section id="research" class="py-24">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex justify-between items-end mb-12 reveal">
+                <div>
+                    <h2 class="font-serif text-4xl font-bold mb-2">Research Reports</h2>
+                    <p class="text-gray-400">Deep-dive analysis from our team of analysts and strategists</p>
+                </div>
+                <button class="hidden md:block px-6 py-3 rounded-full bg-ocean-600 hover:bg-ocean-500 text-white text-sm transition-all">
+                    View All Reports
+                </button>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Report 1 -->
+                <article class="insight-card glass-panel rounded-2xl overflow-hidden group cursor-pointer reveal">
+                    <div class="h-48 bg-gradient-to-br from-insight-tech/20 to-ocean-900/50 relative overflow-hidden">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <svg class="w-20 h-20 text-insight-tech/30" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                            </svg>
+                        </div>
+                        <div class="absolute top-4 left-4">
+                            <span class="px-3 py-1 rounded-full bg-insight-tech/20 text-insight-tech text-xs font-medium">Technology</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="text-xs text-ocean-400 mb-2">March 18, 2026</div>
+                        <h3 class="text-xl font-bold text-white mb-3 group-hover:text-ocean-300 transition-colors">AI Infrastructure: Beyond the Hype Cycle</h3>
+                        <p class="text-sm text-gray-400 mb-4 line-clamp-3">Identifying sustainable value creation in artificial intelligence supply chains. Data center REITs, semiconductor equipment, and power infrastructure analysis.</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <div class="w-8 h-8 rounded-full bg-ocean-900 flex items-center justify-center text-ocean-400 text-xs font-bold">SK</div>
+                                <span class="text-xs text-gray-500">Sarah Kim</span>
+                            </div>
+                            <span class="text-ocean-400 text-sm flex items-center gap-1 group-hover:gap-2 transition-all">
+                                Read <span>→</span>
+                            </span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Report 2 -->
+                <article class="insight-card glass-panel rounded-2xl overflow-hidden group cursor-pointer reveal" style="transition-delay: 0.1s">
+                    <div class="h-48 bg-gradient-to-br from-insight-macro/20 to-ocean-900/50 relative overflow-hidden">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <svg class="w-20 h-20 text-insight-macro/30" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                            </svg>
+                        </div>
+                        <div class="absolute top-4 left-4">
+                            <span class="px-3 py-1 rounded-full bg-insight-macro/20 text-insight-macro text-xs font-medium">Macro</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="text-xs text-ocean-400 mb-2">March 15, 2026</div>
+                        <h3 class="text-xl font-bold text-white mb-3 group-hover:text-ocean-300 transition-colors">Fed Policy Pivot: Implications for Global Allocations</h3>
+                        <p class="text-sm text-gray-400 mb-4 line-clamp-3">Analysis of recent monetary policy shifts and strategic positioning for the upcoming rate cycle. Emerging markets and duration sensitivity.</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <div class="w-8 h-8 rounded-full bg-ocean-900 flex items-center justify-center text-ocean-400 text-xs font-bold">MR</div>
+                                <span class="text-xs text-gray-500">Michael Ross</span>
+                            </div>
+                            <span class="text-ocean-400 text-sm flex items-center gap-1 group-hover:gap-2 transition-all">
+                                Read <span>→</span>
+                            </span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Report 3 -->
+                <article class="insight-card glass-panel rounded-2xl overflow-hidden group cursor-pointer reveal" style="transition-delay: 0.2s">
+                    <div class="h-48 bg-gradient-to-br from-insight-bullish/20 to-ocean-900/50 relative overflow-hidden">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <svg class="w-20 h-20 text-insight-bullish/30" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                            </svg>
+                        </div>
+                        <div class="absolute top-4 left-4">
+                            <span class="px-3 py-1 rounded-full bg-insight-bullish/20 text-insight-bullish text-xs font-medium">ESG</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="text-xs text-ocean-400 mb-2">March 12, 2026</div>
+                        <h3 class="text-xl font-bold text-white mb-3 group-hover:text-ocean-300 transition-colors">Sustainable Transition: Energy Storage Leaders</h3>
+                        <p class="text-sm text-gray-400 mb-4 line-clamp-3">Deep dive into battery technology investments and grid-scale storage solutions. Lithium alternatives and solid-state technology roadmap.</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <div class="w-8 h-8 rounded-full bg-ocean-900 flex items-center justify-center text-ocean-400 text-xs font-bold">EL</div>
+                                <span class="text-xs text-gray-500">Emma Liu</span>
+                            </div>
+                            <span class="text-ocean-400 text-sm flex items-center gap-1 group-hover:gap-2 transition-all">
+                                Read <span>→</span>
+                            </span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Predictions -->
+    <section id="ai" class="py-24 bg-deep-800/30">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-12 reveal">
+                <h2 class="font-serif text-4xl md:text-5xl font-bold mb-4">AI-Powered Predictions</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Machine learning models forecasting market movements and identifying alpha opportunities</p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-8">
+                <!-- Prediction Model -->
+                <div class="glass-panel rounded-2xl p-8 reveal">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h3 class="text-xl font-bold text-white">S&P 500 Direction Prediction</h3>
+                            <p class="text-sm text-gray-400">Next 30 days • LSTM Neural Network</p>
+                        </div>
+                        <div class="px-4 py-2 rounded-full bg-insight-bullish/20 text-insight-bullish text-sm font-bold">
+                            78% BULLISH
+                        </div>
+                    </div>
+
+                    <div class="h-64 mb-6">
+                        <canvas id="predictionChart"></canvas>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-4 text-center">
+                        <div class="p-3 rounded-lg bg-deep-900/50">
+                            <div class="text-xs text-gray-500 mb-1">Bullish Scenario</div>
+                            <div class="text-lg font-bold text-insight-bullish">5,450</div>
+                            <div class="text-xs text-insight-bullish">+4.2%</div>
+                        </div>
+                        <div class="p-3 rounded-lg bg-deep-900/50">
+                            <div class="text-xs text-gray-500 mb-1">Base Case</div>
+                            <div class="text-lg font-bold text-white">5,280</div>
+                            <div class="text-xs text-white">+0.9%</div>
+                        </div>
+                        <div class="p-3 rounded-lg bg-deep-900/50">
+                            <div class="text-xs text-gray-500 mb-1">Bearish Scenario</div>
+                            <div class="text-lg font-bold text-insight-bearish">4,980</div>
+                            <div class="text-xs text-insight-bearish">-4.8%</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 p-4 rounded-xl bg-insight-tech/10 border border-insight-tech/30">
+                        <div class="flex items-start gap-3">
+                            <svg class="w-5 h-5 text-insight-tech mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                            <div>
+                                <div class="text-insight-tech font-semibold text-sm mb-1">Model Confidence</div>
+                                <div class="text-sm text-gray-300">High conviction based on earnings momentum, liquidity flows, and technical breakout patterns. Model accuracy: 82% over past 12 months.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top AI Picks -->
+                <div class="glass-panel rounded-2xl p-8 reveal">
+                    <h3 class="text-xl font-bold text-white mb-6">AI Alpha Rankings</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-4 rounded-xl bg-deep-900/50 border border-gray-800 hover:border-insight-bullish/50 transition-colors cursor-pointer">
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-full bg-insight-bullish/20 flex items-center justify-center text-insight-bullish font-bold">1</div>
+                                <div>
+                                    <div class="text-white font-semibold">NVDA</div>
+                                    <div class="text-xs text-gray-500">AI Infrastructure</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-insight-bullish font-bold">98.4</div>
+                                <div class="text-xs text-gray-500">Alpha Score</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 rounded-xl bg-deep-900/50 border border-gray-800 hover:border-insight-bullish/50 transition-colors cursor-pointer">
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-full bg-insight-bullish/20 flex items-center justify-center text-insight-bullish font-bold">2</div>
+                                <div>
+                                    <div class="text-white font-semibold">PLTR</div>
+                                    <div class="text-xs text-gray-500">Big Data Analytics</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-insight-bullish font-bold">94.2</div>
+                                <div class="text-xs text-gray-500">Alpha Score</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 rounded-xl bg-deep-900/50 border border-gray-800 hover:border-insight-bullish/50 transition-colors cursor-pointer">
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-full bg-insight-bullish/20 flex items-center justify-center text-insight-bullish font-bold">3</div>
+                                <div>
+                                    <div class="text-white font-semibold">CRWD</div>
+                                    <div class="text-xs text-gray-500">Cybersecurity</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-insight-bullish font-bold">91.8</div>
+                                <div class="text-xs text-gray-500">Alpha Score</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 rounded-xl bg-deep-900/50 border border-gray-800 hover:border-insight-neutral/50 transition-colors cursor-pointer">
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-full bg-insight-neutral/20 flex items-center justify-center text-insight-neutral font-bold">4</div>
+                                <div>
+                                    <div class="text-white font-semibold">AMZN</div>
+                                    <div class="text-xs text-gray-500">Cloud & Retail</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-insight-neutral font-bold">87.5</div>
+                                <div class="text-xs text-gray-500">Alpha Score</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 rounded-xl bg-deep-900/50 border border-gray-800 hover:border-insight-neutral/50 transition-colors cursor-pointer">
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-full bg-insight-neutral/20 flex items-center justify-center text-insight-neutral font-bold">5</div>
+                                <div>
+                                    <div class="text-white font-semibold">META</div>
+                                    <div class="text-xs text-gray-500">Social & VR</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-insight-neutral font-bold">85.3</div>
+                                <div class="text-xs text-gray-500">Alpha Score</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 text-center">
+                        <button class="px-6 py-3 rounded-full bg-ocean-600 hover:bg-ocean-500 text-white text-sm transition-all">
+                            View Full Rankings
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="py-24 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-r from-ocean-900 to-deep-900"></div>
+        <div class="relative max-w-4xl mx-auto px-6 text-center reveal">
+            <h2 class="font-serif text-4xl md:text-5xl font-bold mb-6">Unlock Premium Insights</h2>
+            <p class="text-xl text-gray-300 mb-8">Get real-time access to our quantitative research and AI-powered signals</p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button class="px-8 py-4 bg-ocean-600 hover:bg-ocean-500 text-white font-semibold rounded-full transition-all">
+                    Start Free Trial
+                </button>
+                <button class="px-8 py-4 border border-white/30 text-white font-semibold rounded-full hover:bg-white/10 transition-all">
+                    Schedule Demo
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Typing Effect
+        const words = ['Insights', 'Intelligence', 'Alpha', 'Edge'];
+        let wordIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+        
+        function typeEffect() {
+            const currentWord = words[wordIndex];
+            const element = document.getElementById('typingText');
+            
+            if (isDeleting) {
+                element.textContent = currentWord.substring(0, charIndex - 1);
+                charIndex--;
+            } else {
+                element.textContent = currentWord.substring(0, charIndex + 1);
+                charIndex++;
+            }
+            
+            let typeSpeed = isDeleting ? 50 : 100;
+            
+            if (!isDeleting && charIndex === currentWord.length) {
+                typeSpeed = 2000;
+                isDeleting = true;
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                wordIndex = (wordIndex + 1) % words.length;
+                typeSpeed = 500;
+            }
+            
+            setTimeout(typeEffect, typeSpeed);
+        }
+
+        // Live Signals Feed
+        const signals = [
+            { symbol: 'NVDA', action: 'BUY', price: '$875.50', change: '+3.2%', time: '2m ago', strength: 94 },
+            { symbol: 'TSLA', action: 'HOLD', price: '$175.20', change: '-0.8%', time: '5m ago', strength: 56 },
+            { symbol: 'AAPL', action: 'BUY', price: '$178.80', change: '+0.5%', time: '8m ago', strength: 72 },
+            { symbol: 'MSFT', action: 'BUY', price: '$412.40', change: '+1.2%', time: '12m ago', strength: 88 },
+            { symbol: 'AMZN', action: 'SELL', price: '$178.90', change: '-1.4%', time: '15m ago', strength: 68 },
+            { symbol: 'META', action: 'BUY', price: '$498.60', change: '+2.1%', time: '18m ago', strength: 85 },
+            { symbol: 'GOOGL', action: 'HOLD', price: '$165.30', change: '+0.3%', time: '22m ago', strength: 62 },
+            { symbol: 'JPM', action: 'BUY', price: '$195.80', change: '+1.8%', time: '25m ago', strength: 91 },
+        ];
+
+        function initSignalsFeed() {
+            const container = document.getElementById('signalsFeed');
+            const content = signals.map(signal => {
+                const color = signal.action === 'BUY' ? 'text-insight-bullish' : 
+                             signal.action === 'SELL' ? 'text-insight-bearish' : 'text-insight-neutral';
+                const bgColor = signal.action === 'BUY' ? 'bg-insight-bullish/20' : 
+                               signal.action === 'SELL' ? 'bg-insight-bearish/20' : 'bg-insight-neutral/20';
+                
+                return `
+                    <div class="glass-panel rounded-xl p-4 border border-gray-800">
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="flex items-center gap-3">
+                                <span class="text-white font-bold font-mono">${signal.symbol}</span>
+                                <span class="px-2 py-1 rounded ${bgColor} ${color} text-xs font-bold">${signal.action}</span>
+                            </div>
+                            <span class="text-xs text-gray-500">${signal.time}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-white font-mono">${signal.price}</span>
+                            <span class="${color} text-sm">${signal.change}</span>
+                        </div>
+                        <div class="mt-2 h-1 bg-deep-800 rounded-full overflow-hidden">
+                            <div class="h-full ${signal.action === 'BUY' ? 'bg-insight-bullish' : signal.action === 'SELL' ? 'bg-insight-bearish' : 'bg-insight-neutral'} rounded-full" style="width: ${signal.strength}%"></div>
+                        </div>
+                        <div class="text-xs text-gray-500 mt-1">Strength: ${signal.strength}/100</div>
+                    </div>
+                `;
+            }).join('');
+            container.innerHTML = content + content;
+        }
+
+        // Insights Ticker
+        function initInsightsTicker() {
+            const insights = [
+                "Fed signals 3 rate cuts in 2026 • ",
+                "NVDA breaks $900 resistance • ",
+                "Oil inventories drop 2.4M barrels • ",
+                "Tech sector flows +$12B this week • ",
+                "Bitcoin ETF inflows accelerate • ",
+                "EU manufacturing PMI beats estimates • ",
+                "Apple announces AI integration • ",
+                "Treasury yields fall to 4.2% • "
+            ];
+            const ticker = document.getElementById('insightsTicker');
+            ticker.innerHTML = insights.map(i => `<span class="text-sm text-gray-300 mx-4">${i}</span>`).join('');
+        }
+
+        // Sector Chart
+        let sectorChart;
+        function initSectorChart() {
+            const ctx = document.getElementById('sectorChart').getContext('2d');
+            sectorChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Tech', 'Health', 'Comm', 'Fin', 'Ind', 'Cons', 'Energy', 'Mat', 'Util', 'REITs'],
+                    datasets: [{
+                        label: 'YTD Return %',
+                        data: [32.4, 18.7, 24.2, 12.4, 8.9, 6.2, -2.8, -1.4, -4.2, 3.8],
+                        backgroundColor: (ctx) => {
+                            const val = ctx.raw;
+                            return val >= 0 ? '#10b981' : '#ef4444';
+                        },
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#64748b' } },
+                        y: { 
+                            grid: { color: 'rgba(255,255,255,0.05)' }, 
+                            ticks: { color: '#64748b', callback: v => v + '%' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateSectorView(view) {
+            document.querySelectorAll('.sector-btn').forEach(btn => {
+                if(btn.dataset.view === view) {
+                    btn.classList.remove('bg-deep-800', 'text-gray-400');
+                    btn.classList.add('bg-ocean-600', 'text-white');
+                } else {
+                    btn.classList.add('bg-deep-800', 'text-gray-400');
+                    btn.classList.remove('bg-ocean-600', 'text-white');
+                }
+            });
+            
+            // Simulate data update
+            const multipliers = { 'ytd': 1, '1m': 0.3, '3m': 0.6 };
+            const baseData = [32.4, 18.7, 24.2, 12.4, 8.9, 6.2, -2.8, -1.4, -4.2, 3.8];
+            sectorChart.data.datasets[0].data = baseData.map(v => v * (multipliers[view] || 1));
+            sectorChart.update();
+        }
+
+        // Prediction Chart
+        function initPredictionChart() {
+            const ctx = document.getElementById('predictionChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Day 1', 'Day 5', 'Day 10', 'Day 15', 'Day 20', 'Day 25', 'Day 30'],
+                    datasets: [
+                        {
+                            label: 'Bullish',
+                            data: [5234, 5280, 5320, 5380, 5420, 5480, 5450],
+                            borderColor: '#10b981',
+                            borderDash: [5, 5],
+                            fill: false
+                        },
+                        {
+                            label: 'Base Case',
+                            data: [5234, 5250, 5260, 5280, 5270, 5290, 5280],
+                            borderColor: '#38bdf8',
+                            backgroundColor: 'rgba(56, 189, 248, 0.1)',
+                            fill: true
+                        },
+                        {
+                            label: 'Bearish',
+                            data: [5234, 5200, 5150, 5100, 5050, 5020, 4980],
+                            borderColor: '#ef4444',
+                            borderDash: [5, 5],
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'top', labels: { color: '#94a3b8' } } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#64748b' } },
+                        y: { 
+                            grid: { color: 'rgba(255,255,255,0.05)' }, 
+                            ticks: { color: '#64748b' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Counter Animation
+        function animateCounters() {
+            const counters = document.querySelectorAll('.counter-value');
+            counters.forEach(counter => {
+                const target = parseFloat(counter.getAttribute('data-target'));
+                const duration = 2000;
+                const step = target / (duration / 16);
+                let current = 0;
+
+                const timer = setInterval(() => {
+                    current += step;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(timer);
+                    }
+                    counter.textContent = Math.floor(current);
+                }, 16);
+            });
+        }
+
+        // Scroll Reveal
+        function initScrollReveal() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        if (entry.target.querySelector('.counter-value')) {
+                            animateCounters();
+                        }
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        }
+
+        // Navigation
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('bg-deep-900/95', 'backdrop-blur-xl', 'border-b', 'border-ocean-800/30');
+            } else {
+                nav.classList.remove('bg-deep-900/95', 'backdrop-blur-xl', 'border-b', 'border-ocean-800/30');
+            }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            typeEffect();
+            initSignalsFeed();
+            initInsightsTicker();
+            initSectorChart();
+            initPredictionChart();
+            initScrollReveal();
+        });
+    </script>
+</body>
+</html>
